@@ -142,7 +142,14 @@ function buildClinVarQuery(query: string): { tagged: string; gene: string | unde
   };
 }
 
-export async function clinvarLookupHandler({ query, maxResults }: { query: string; maxResults: number }) {
+export interface ClinVarLookupResult {
+  records: ClinVarResult[];
+  fallbackNotice?: string;
+}
+
+// Core lookup logic, usable directly by the LangGraph agent (Phase 3) as
+// well as by the MCP tool handler below.
+export async function lookupClinVar(query: string, maxResults: number): Promise<ClinVarLookupResult> {
   const { tagged, gene } = buildClinVarQuery(query);
   let uids = await esearch("clinvar", tagged, maxResults);
   let fallbackNotice: string | undefined;
@@ -163,16 +170,7 @@ export async function clinvarLookupHandler({ query, maxResults }: { query: strin
     }
   }
 
-  if (uids.length === 0) {
-    return {
-      content: [
-        {
-          type: "text" as const,
-          text: `No ClinVar records found for query: "${query}"`,
-        },
-      ],
-    };
-  }
+  if (uids.length === 0) return { records: [] };
 
   const summary = await eutilsFetchJson<ClinVarEsummaryResponse>("esummary.fcgi", {
     db: "clinvar",
@@ -183,6 +181,23 @@ export async function clinvarLookupHandler({ query, maxResults }: { query: strin
     .map((uid) => summary.result[uid])
     .filter((r): r is ClinVarEsummaryRecord => !!r && "accession" in r)
     .map(summarizeRecord);
+
+  return { records, fallbackNotice };
+}
+
+export async function clinvarLookupHandler({ query, maxResults }: { query: string; maxResults: number }) {
+  const { records, fallbackNotice } = await lookupClinVar(query, maxResults);
+
+  if (records.length === 0) {
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: `No ClinVar records found for query: "${query}"`,
+        },
+      ],
+    };
+  }
 
   const payload = { query, resultCount: records.length, fallbackNotice, records };
 

@@ -1,6 +1,7 @@
 import { config as loadDotenv } from "dotenv";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import os from "node:os";
 
 // .env lives at the project root (one level above server/), not inside server/.
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -17,9 +18,21 @@ function requireEnv(name: string): string {
   return value;
 }
 
+// LanceDB needs a real NTFS-style filesystem for its atomic manifest
+// commits (hard-link/rename semantics) — it fails with a cryptic
+// "Incorrect function (os error 1)" on FAT32/exFAT. Defaulting to
+// LOCALAPPDATA (always NTFS on a normal Windows install) sidesteps this
+// regardless of which drive/filesystem the project itself lives on.
+// Override with LANCEDB_PATH if you want it somewhere specific.
+function defaultLancedbPath(): string {
+  const base = process.env.LOCALAPPDATA || path.join(os.homedir(), ".local", "share");
+  return path.join(base, "genomic-research-copilot", "lancedb");
+}
+
 export const config = {
   geminiApiKey: requireEnv("GEMINI_API_KEY"),
   ncbiApiKey: process.env.NCBI_API_KEY || undefined,
   ncbiToolName: process.env.NCBI_TOOL_NAME || "genomic-research-copilot",
   ncbiContactEmail: process.env.NCBI_CONTACT_EMAIL || undefined,
+  lancedbPath: process.env.LANCEDB_PATH || defaultLancedbPath(),
 };

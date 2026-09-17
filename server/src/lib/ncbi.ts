@@ -36,14 +36,26 @@ function buildUrl(endpoint: string, params: Record<string, string | number | und
   return url.toString();
 }
 
-async function eutilsFetch(endpoint: string, params: Record<string, string | number | undefined>): Promise<string> {
-  await throttle();
-  const url = buildUrl(endpoint, params);
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`NCBI E-utilities request failed (${response.status} ${response.statusText}): ${url}`);
+// NCBI occasionally returns a transient 429/503 even when our own
+// client-side throttle is being respected (e.g. shared rate limits across
+// however NCBI buckets requests) — worth one retry before giving up.
+async function eutilsFetch(
+  endpoint: string,
+  params: Record<string, string | number | undefined>,
+  retries = 2,
+): Promise<string> {
+  let lastError: Error | undefined;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    await throttle();
+    const url = buildUrl(endpoint, params);
+    const response = await fetch(url);
+    if (response.ok) return response.text();
+
+    lastError = new Error(`NCBI E-utilities request failed (${response.status} ${response.statusText}): ${url}`);
+    if (response.status !== 429 && response.status !== 503) throw lastError;
+    if (attempt < retries) await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
   }
-  return response.text();
+  throw lastError;
 }
 
 // For callers that need custom XML parsing (different repeating elements

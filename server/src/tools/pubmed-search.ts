@@ -50,9 +50,15 @@ type PubmedAbstractText = string | { "#text": string; "@_Label"?: string };
 type PubmedAuthor = { LastName?: string; Initials?: string; CollectiveName?: string };
 type PubmedELocation = { "#text": string; "@_EIdType"?: string };
 
-function textOf(value: string | { "#text": string } | undefined): string {
-  if (!value) return "";
-  return typeof value === "string" ? value : value["#text"] ?? "";
+// fast-xml-parser auto-parses numeric-looking element text (e.g. a PMID)
+// into a JS `number`, regardless of what our types claim — found because
+// LanceDB inferred a Float64 column from an un-coerced pmid on first
+// insert, then broke on the next run's string-based filter query. Always
+// force to a real string here so that bug can't resurface elsewhere.
+function textOf(value: string | number | { "#text": string | number } | undefined): string {
+  if (value === undefined || value === null) return "";
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  return value["#text"] !== undefined ? String(value["#text"]) : "";
 }
 
 function extractAbstract(abstractText: PubmedAbstractText[] | PubmedAbstractText | undefined): string {
@@ -123,7 +129,7 @@ export async function fetchPubmedArticles(pmids: string[]): Promise<PubmedArticl
       title: textOf(citation.Article.ArticleTitle),
       abstract: extractAbstract(citation.Article.Abstract?.AbstractText) || "(no abstract available)",
       journal: journal?.Title ?? journal?.ISOAbbreviation ?? "Unknown journal",
-      year: journal?.JournalIssue?.PubDate?.Year ?? journal?.JournalIssue?.PubDate?.MedlineDate ?? "n.d.",
+      year: textOf(journal?.JournalIssue?.PubDate?.Year) || textOf(journal?.JournalIssue?.PubDate?.MedlineDate) || "n.d.",
       authors: extractAuthors(citation.Article.AuthorList?.Author),
       doi: extractDoi(citation.Article.ELocationID),
       url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
@@ -131,9 +137,19 @@ export async function fetchPubmedArticles(pmids: string[]): Promise<PubmedArticl
   });
 }
 
-export async function pubmedSearchHandler({ query, maxResults }: { query: string; maxResults: number }) {
+// Core search logic, usable directly by the LangGraph agent (Phase 3) as
+// well as by the MCP tool handler below — kept separate so the agent
+// doesn't have to round-trip through the MCP content-envelope format to
+// call its own tools.
+export async function searchPubmed(query: string, maxResults: number): Promise<PubmedArticleResult[]> {
   const pmids = await esearch("pubmed", query, maxResults);
-  if (pmids.length === 0) {
+  if (pmids.length === 0) return [];
+  return fetchPubmedArticles(pmids);
+}
+
+export async function pubmedSearchHandler({ query, maxResults }: { query: string; maxResults: number }) {
+  const articles = await searchPubmed(query, maxResults);
+  if (articles.length === 0) {
     return {
       content: [
         {
@@ -143,8 +159,6 @@ export async function pubmedSearchHandler({ query, maxResults }: { query: string
       ],
     };
   }
-
-  const articles = await fetchPubmedArticles(pmids);
 
   return {
     content: [

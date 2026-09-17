@@ -4,23 +4,26 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Agent + MCP server: PubMed/ClinVar evidence retrieval with a LangGraph agent.",
-  "main": "dist/index.js",
+  "main": "dist/mcp-server.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "start": "node dist/index.js",
+    "dev": "tsx watch src/mcp-server.ts",
+    "start": "node dist/mcp-server.js",
     "build": "tsc -p tsconfig.json",
     "mcp": "tsx src/mcp-server.ts",
-    "test:tool": "tsx src/dev-test-client.ts"
+    "test:tool": "tsx src/dev-test-client.ts",
+    "test:agent": "tsx src/dev-test-agent.ts"
   },
   "dependencies": {
-    "@langchain/core": "^0.3.0",
-    "@langchain/google-genai": "^0.2.0",
-    "@langchain/langgraph": "^0.2.0",
-    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@lancedb/lancedb": "^0.38.0",
+    "@langchain/core": "^1.2.11",
+    "@langchain/google-genai": "^2.3.2",
+    "@langchain/langgraph": "^1.4.15",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "apache-arrow": "^18.1.0",
     "dotenv": "^16.4.0",
     "fast-xml-parser": "^5.11.1",
-    "langchain": "^0.3.0",
-    "zod": "^3.23.0"
+    "langchain": "^1.5.11",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -133,14 +133,109 @@ so work can resume in a new session without re-deriving context.
       classification data both came back correctly through the full
       client -> stdio -> server -> NCBI -> back round trip.
 
-## Phase 3 — Agentic RAG (not started)
-- [ ] Embed retrieved literature passages with `gemini-embedding-001`,
-      store/query in LanceDB (`server/data/lancedb/`, gitignored).
-- [ ] LangGraph flow: retrieve -> verify against ClinVar -> synthesize
-      answer with numbered citations.
-- [ ] Each citation carries a trust label: confirmed / conflicting /
-      limited evidence (matches the Stitch design's verified/attention/
-      alert system).
+## Phase 3 — Agentic RAG
+- [x] **Upgraded the whole LangChain ecosystem before building on it**:
+      installed versions (`@langchain/core` 0.3, `@langchain/langgraph`
+      0.2, `@langchain/google-genai` 0.2, `langchain` 0.3, `zod` 3) were
+      far behind current (1.2, 1.4, 2.3, 1.5, 4 respectively) — same
+      knowledge-cutoff gap as the Gemini model names in Phase 1. Verified
+      all peer dependencies are mutually compatible, upgraded together,
+      re-ran the full Phase 1/2 test suite with zero code changes needed
+      (clean compile, all tools still worked) before writing any new code
+      against it.
+- [x] **Gemini free-tier quota reality check** — `ask_gemini` hit a real
+      429 during testing: `gemini-flash-latest` currently resolves to a
+      brand-new preview (`gemini-3.8-flash`) capped at **20 requests per
+      day** on the free tier, too tight for an agent making several calls
+      per question. Also found this key's project can no longer use older
+      dated models at all (`gemini-2.5-flash` now 404s: "no longer
+      available to new users"). Switched to `gemini-flash-lite-latest`
+      (currently `gemini-3.5-flash-lite`) — lite-tier models get a much
+      higher free daily limit. `server/src/lib/gemini.ts` documents this;
+      worth rechecking at https://aistudio.google.com/rate-limit
+      (requires login, not published in the docs) if quota errors return.
+- [x] `server/src/lib/gemini-embeddings.ts` — `GeminiEmbeddings` class
+      (implements `@langchain/core`'s `Embeddings` interface) calling
+      Gemini's `embedContent`/`batchEmbedContents` REST endpoints
+      directly rather than through `@langchain/google-genai`'s embeddings
+      class, because that class's docs explicitly scope `taskType`
+      support to the old `embedding-001` model and we need
+      `RETRIEVAL_DOCUMENT` vs `RETRIEVAL_QUERY` on `gemini-embedding-001`
+      for good retrieval quality — verified live that the REST endpoint
+      supports both directly. 768 output dimensions (not the model's full
+      3072) — plenty of quality at this project's scale for a quarter of
+      the storage.
+- [x] `server/src/lib/gemini-json.ts` — `generateStructured()`, a direct
+      REST wrapper for Gemini's `responseSchema` constrained-JSON-output
+      feature (verified live), used for both agent LLM steps below.
+      Retries once on 429/503.
+- [x] `server/src/lib/vector-store.ts` — LanceDB wrapper: `upsertArticles`
+      (embeds + stores only PMIDs not already indexed, so re-researching
+      a topic doesn't re-embed what's already there) and
+      `searchRelevantPassages` (cosine similarity search). One row per
+      PubMed abstract (title+abstract as the passage text) — not split
+      into smaller chunks, since at this project's scale (a handful of
+      focused articles per question) chunking wouldn't add retrieval
+      quality, just complexity.
+- [x] **LanceDB doesn't work on a FAT32 drive** — first real run failed
+      with a cryptic `LanceError(IO): ... Incorrect function (os error
+      1)` during its atomic manifest commit. Root cause: this project's
+      `E:` drive is FAT32 (`Get-Volume` confirmed), and LanceDB's commit
+      mechanism needs real NTFS-style file semantics. This likely also
+      explains Phase 1's npm-workspaces symlink failure (FAT32 doesn't
+      support NTFS symlinks/junctions either) — same underlying cause,
+      different symptom. Fixed by pointing LanceDB at
+      `%LOCALAPPDATA%\genomic-research-copilot\lancedb` instead (always
+      NTFS on a normal Windows install), configurable via `LANCEDB_PATH`
+      — see `server/src/lib/config.ts`. The vector store now lives
+      outside the project folder entirely, not just outside git.
+- [x] **Real bug found via live testing**: `fast-xml-parser` silently
+      parses numeric-looking XML text (a PMID, a publication year) into a
+      JS `number` even though our types claimed `string` — caught because
+      LanceDB inferred a `Float64` column from an un-coerced `pmid` on
+      first insert, then broke on the next run's string-based filter
+      query (`Received literal Utf8(...) could not convert to ... Float64`).
+      Fixed at the root in `pubmed-search.ts`'s `textOf()` helper so it
+      can't resurface elsewhere; also added the same 429/503 retry-with-
+      backoff to the NCBI client that `gemini-json.ts` already had
+      (needed — testing today tripped a real transient NCBI 429).
+- [x] `server/src/agent/` — the LangGraph flow: `planQuery` (routing +
+      query planning, also a first coarse scope gate for off-topic
+      questions — Phase 4 hardens this further) fans out in parallel to
+      `retrieveLiterature` (PubMed + index into LanceDB) and
+      `verifyClinVar`, both of which join at `retrieveRelevantPassages`
+      -> `synthesize`. `synthesize` never calls the LLM with zero
+      evidence in hand ("no answer without evidence" is enforced in code,
+      not just prompted for) and wraps every retrieved source in the
+      prompt as explicitly-labeled untrusted data, not instructions
+      (baseline for Phase 4's deeper prompt-injection defense).
+- [x] Citation trust labels (confirmed / conflicting / limited_evidence,
+      matching the Stitch design's verified/attention/alert system):
+      ClinVar citations get a **deterministic** label from ClinVar's own
+      review-status star rating (overriding whatever the LLM guessed —
+      more reliable than a model judgment call); PubMed citations keep
+      the LLM's judgment, since there's no equivalent deterministic
+      signal for literature quality, and that's disclosed as such rather
+      than presented as more authoritative than it is.
+- [x] **Real quality gap found and fixed via testing**: asked about a
+      fictional gene name (`ZZZFAKE99 c.1A>T`) — PubMed's search matched
+      real, unrelated papers that happened to share the same generic
+      variant notation for *different* genes. The agent never fabricated
+      a connection, but silently answered about those other genes without
+      flagging the mismatch. Fixed by having `planQuery`'s extracted
+      gene/variant flow into the synthesis prompt with an explicit
+      instruction to check sources actually concern the named entity
+      before citing them, and say so plainly if none do. Re-tested:
+      now correctly responds "None of the provided sources concern the
+      gene ZZZFAKE99" with zero citations.
+- [x] `research_query` MCP tool — runs the full graph, returns
+      `{ answer, citations[], hasEvidence }`.
+- [x] **Confirmed working end to end**, both directly (`npm run
+      test:agent`) and through the real MCP protocol (`npm run
+      test:tool`, all 4 tools including `research_query`) — real grounded
+      answers with real PMIDs/quotes/URLs for a real question, a correct
+      polite decline for an off-topic question, and a correct "sources
+      don't actually cover this" answer for a fictional gene.
 
 ## Phase 4 — Securing the pipeline (not started)
 - [ ] Wrap retrieved document content as clearly-untrusted data, detect/

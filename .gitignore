@@ -6,8 +6,9 @@ dist/
 .DS_Store
 Thumbs.db
 
-# LanceDB local vector store (regenerated locally, not source)
-server/data/lancedb/
+# LanceDB local vector store: lives outside the repo entirely, under
+# %LOCALAPPDATA%\genomic-research-copilot\lancedb (see server/src/lib/config.ts
+# for why — E: is FAT32 here, which LanceDB's atomic commits can't use).
 
 # Design source zip (extracted folder is kept, this duplicate is not needed in git)
 stitch_genomic_evidence_copilot.zip

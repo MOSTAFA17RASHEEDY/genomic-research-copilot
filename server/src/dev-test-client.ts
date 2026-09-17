@@ -63,6 +63,17 @@ async function main() {
   );
   console.log(JSON.stringify(clinvarResult, null, 2));
 
+  console.log("\n=== research_query (full agent) ===");
+  const researchResult = await client.callTool(
+    {
+      name: "research_query",
+      arguments: { question: "Is BRCA1 c.68_69delAG pathogenic?" },
+    },
+    undefined,
+    timeout,
+  );
+  console.log(JSON.stringify(researchResult, null, 2));
+
   await client.close();
 }
 
