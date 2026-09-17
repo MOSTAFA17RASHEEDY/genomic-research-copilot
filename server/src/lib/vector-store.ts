@@ -43,8 +43,6 @@ function getDb() {
   return dbPromise;
 }
 
-const embeddings = new GeminiEmbeddings();
-
 // Each PubMed abstract is embedded as one passage (title + abstract).
 // At this project's scale (a handful of articles per question) splitting
 // abstracts into smaller chunks wouldn't meaningfully improve retrieval —
@@ -54,8 +52,9 @@ function toPassageText(article: PubmedArticleResult): string {
 }
 
 /** Embeds and stores any of the given articles not already in the store. */
-export async function upsertArticles(articles: PubmedArticleResult[]): Promise<void> {
+export async function upsertArticles(articles: PubmedArticleResult[], apiKey?: string): Promise<void> {
   if (articles.length === 0) return;
+  const embeddings = new GeminiEmbeddings(apiKey);
   const db = await getDb();
   const tableNames = await db.tableNames();
   const tableExists = tableNames.includes(TABLE_NAME);
@@ -92,11 +91,12 @@ export async function upsertArticles(articles: PubmedArticleResult[]): Promise<v
 }
 
 /** Finds the passages most semantically relevant to a question. */
-export async function searchRelevantPassages(question: string, k: number): Promise<RetrievedPassage[]> {
+export async function searchRelevantPassages(question: string, k: number, apiKey?: string): Promise<RetrievedPassage[]> {
   const db = await getDb();
   const tableNames = await db.tableNames();
   if (!tableNames.includes(TABLE_NAME)) return [];
 
+  const embeddings = new GeminiEmbeddings(apiKey);
   const table = await db.openTable(TABLE_NAME);
   const queryVector = await embeddings.embedQuery(question);
   const rows = await table.vectorSearch(queryVector).distanceType("cosine").limit(k).toArray();

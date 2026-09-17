@@ -15,10 +15,17 @@ export interface Citation {
   quote: string;
 }
 
+// - "grounded": a real evidence-backed answer with citations.
+// - "no_evidence": a genuine research question, but nothing was found.
+// - "declined": not a research question (off-topic, blocked, or a
+//   conversational aside like "thanks") — a normal reply, not a failure.
+export type AnswerType = "grounded" | "no_evidence" | "declined";
+
 export interface SynthesizedAnswer {
   answer: string;
   citations: Citation[];
   hasEvidence: boolean;
+  answerType: AnswerType;
 }
 
 export interface TraceStep {
@@ -33,6 +40,7 @@ export interface ResearchResult {
   answer: SynthesizedAnswer;
   trace: TraceStep[];
   historyId: string;
+  conversationId: string;
 }
 
 export type AuditEventType = "tool_call" | "security_flag" | "rate_limited";
@@ -51,6 +59,8 @@ export interface AuditEvent {
 
 export interface QueryHistorySummary {
   id: string;
+  conversationId: string;
+  turnIndex: number;
   timestamp: string;
   question: string;
   answerPreview: string;
@@ -60,8 +70,23 @@ export interface QueryHistorySummary {
 
 export interface QueryHistoryEntry {
   id: string;
+  conversationId: string;
+  turnIndex: number;
   timestamp: string;
   question: string;
   answer: SynthesizedAnswer;
   trace: TraceStep[];
+}
+
+export interface McpToolInfo {
+  name: string;
+  title: string;
+  description: string;
+}
+
+export interface McpInfo {
+  tools: McpToolInfo[];
+  claudeDesktopConfig: unknown;
+  runCommand: string;
+  serverPath: string;
 }

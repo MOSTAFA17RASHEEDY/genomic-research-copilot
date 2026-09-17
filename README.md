@@ -6,6 +6,12 @@ then answers with visible, numbered citations back to the exact sources —
 never an answer without evidence. It also runs as a real MCP server, so
 Claude Desktop or Claude Code can use the same tools directly.
 
+It's built to be **publishable**: there's no shared server-side API key
+anyone has to pay for. Each visitor pastes their own free Gemini key into
+the app's Settings page (stored only in their browser, never on the
+server), and their query history / audit log are private to them — see
+"Publishing it for others to use" below.
+
 This is a **learning project**, not a clinical or diagnostic tool — nothing
 here should inform an actual medical decision. But the pieces are real: real
 PubMed/ClinVar data (via NCBI's public E-utilities API), a real LangGraph
@@ -57,8 +63,17 @@ browser testing), kept for anyone picking this project back up later.
 ## Quick start
 
 **1. Get a free Gemini API key** at https://aistudio.google.com/apikey
-(Google account, no payment info needed). Copy `.env.example` to `.env` in
-the project root and paste it in as `GEMINI_API_KEY`.
+(Google account, no payment info needed).
+
+- **Running it just for yourself?** Copy `.env.example` to `.env` in the
+  project root and paste it in as `GEMINI_API_KEY` — every question uses
+  this key automatically, no extra step.
+- **Running the web app for others to use too?** Skip `.env` entirely (or
+  leave `GEMINI_API_KEY` blank) and each visitor, including you, pastes
+  their own key into the app's **Settings** page instead. See
+  "Publishing it for others to use" below.
+- The MCP server (Claude Desktop/Code integration) always needs its own
+  key in `.env` — there's no "visitor" in that context to ask for one.
 
 *(Optional)* Get a free NCBI API key at
 https://www.ncbi.nlm.nih.gov/account/settings/ → API Key Management to
@@ -77,8 +92,10 @@ cd ../web && npm install
 cd server && npm run http   # → http://localhost:4300
 cd web && npm run dev       # → http://localhost:5173 (or next free port)
 ```
-Open the frontend URL, ask a question like *"Is BRCA1 c.68_69delAG
-pathogenic?"*, and watch it search real PubMed/ClinVar data live.
+Open the frontend URL. If you set `GEMINI_API_KEY` in `.env`, you can ask
+a question right away, e.g. *"Is BRCA1 c.68_69delAG pathogenic?"* —
+otherwise add your key in Settings first. Watch it search real
+PubMed/ClinVar data live.
 
 **4. Run it as a real MCP server** instead (for Claude Desktop/Code):
 ```bash
@@ -100,6 +117,34 @@ Or point an MCP client's config directly at it, e.g. in Claude Desktop's
 This exposes `research_query` (the main tool), plus `pubmed_search`,
 `clinvar_lookup`, `ask_gemini`, `audit_log`, `query_history`, and
 `query_history_detail` individually.
+
+## Publishing it for others to use
+
+The web app (`server/http-server.ts` + `web/`) is designed to be deployed
+somewhere and shared — there's no server-side API key anyone but you would
+have to pay for, and no accounts:
+
+- **Bring your own key**: every request from the browser carries an
+  `X-Gemini-Api-Key` header, read from that visitor's own key (entered
+  once on the **Settings** page, stored only in `localStorage` — never
+  sent anywhere except this app's own server, and never persisted
+  server-side). If the server *does* have `GEMINI_API_KEY` set in `.env`,
+  that's used as a fallback for anyone who hasn't set their own — handy
+  for running it just for yourself, but not required.
+- **Private by default, no login**: each browser generates a random
+  `X-Client-Id` on first visit (not a real account, just "this browser").
+  Query History and the Audit/Security Log are scoped to that id server-
+  side, so one visitor can never see another visitor's questions or
+  activity — verified by requesting both endpoints with two different
+  client ids and confirming each only sees their own data.
+- **Shared, not private: the literature index.** PubMed/ClinVar data
+  embedded into LanceDB is public scientific literature, so it's shared
+  across all visitors on purpose — this means the more people use a
+  deployment, the more questions get answered from an already-indexed,
+  instant local cache instead of a fresh embedding call.
+- If you deploy this, put it behind HTTPS (any standard static-site +
+  Node host works) — the API key header should never travel over plain
+  HTTP.
 
 ## What it actually does
 
@@ -142,13 +187,15 @@ phase, is in `PLAN.md` — this README stays terse on purpose.)
 
 ## Confirming it's free
 
-Everything runs locally on your own machine — no cloud hosting, no paid
-infrastructure anywhere:
-- **Gemini**: free-tier API key only. The default model is a "-latest"
-  alias tracking Google's current lite-tier flash model, chosen
-  specifically because it has a much higher free daily request limit than
-  the newest preview models (see `PLAN.md` for the quota numbers actually
-  hit during testing).
+No cloud hosting cost, no paid infrastructure anywhere, whether you run it
+just for yourself or publish it for others:
+- **Gemini**: free-tier API key only, always — either your own in `.env`
+  (running it solo) or each visitor's own via Settings (published). Never
+  a paid tier, never billed to you on anyone else's behalf. The default
+  model is a "-latest" alias tracking Google's current lite-tier flash
+  model, chosen specifically because it has a much higher free daily
+  request limit than the newest preview models (see `PLAN.md` for the
+  quota numbers actually hit during testing).
 - **NCBI E-utilities**: free and public; no key required (an optional free
   key just raises the rate limit).
 - **LanceDB**: embedded, runs as a local file store — no server, no

@@ -18,6 +18,38 @@ function requireEnv(name: string): string {
   return value;
 }
 
+/**
+ * checkRequiredEnv(name) — call this from an entry point (mcp-server.ts)
+ * that truly needs a server-side key. http-server.ts deliberately does
+ * NOT require GEMINI_API_KEY at startup: it's meant to be publishable
+ * with no server-side key at all, where every visitor brings their own
+ * (see web/src/pages/SettingsPage.tsx) — config.geminiApiKey is then only
+ * a local-dev convenience fallback, not a requirement.
+ */
+export function checkRequiredEnv(name: string): void {
+  requireEnv(name);
+}
+
+/** Thrown when neither a per-request key nor a server fallback key exists. */
+export class MissingApiKeyError extends Error {
+  constructor() {
+    super("No Gemini API key available. Add your free key in Settings, or set GEMINI_API_KEY on the server.");
+    this.name = "MissingApiKeyError";
+  }
+}
+
+/**
+ * Every Gemini call in the app goes through this: a per-request visitor
+ * key (from the HTTP bridge's X-Gemini-Api-Key header) always wins; the
+ * server's own .env key is only a local-dev fallback. Throws a clear,
+ * user-facing error instead of silently sending `undefined` to the API.
+ */
+export function resolveGeminiApiKey(requestApiKey?: string): string {
+  const key = requestApiKey || config.geminiApiKey;
+  if (!key) throw new MissingApiKeyError();
+  return key;
+}
+
 // LanceDB needs a real NTFS-style filesystem for its atomic manifest
 // commits (hard-link/rename semantics) — it fails with a cryptic
 // "Incorrect function (os error 1)" on FAT32/exFAT. Defaulting to
@@ -41,7 +73,10 @@ function defaultQueryHistoryPath(): string {
 }
 
 export const config = {
-  geminiApiKey: requireEnv("GEMINI_API_KEY"),
+  // Optional here on purpose — see checkRequiredEnv() above. Per-request
+  // visitor keys (HTTP bridge) take precedence over this everywhere it's
+  // used; this is only a fallback for local single-user runs.
+  geminiApiKey: process.env.GEMINI_API_KEY || undefined,
   ncbiApiKey: process.env.NCBI_API_KEY || undefined,
   ncbiToolName: process.env.NCBI_TOOL_NAME || "genomic-research-copilot",
   ncbiContactEmail: process.env.NCBI_CONTACT_EMAIL || undefined,

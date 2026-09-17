@@ -1,4 +1,4 @@
-import { config } from "./config.js";
+import { resolveGeminiApiKey } from "./config.js";
 import { GEMINI_CHAT_MODEL } from "./gemini.js";
 
 // Direct REST call for structured JSON output, for the same reason
@@ -11,10 +11,10 @@ const GENERATE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${
 // Free-tier Gemini calls occasionally get a transient 429 (quota burst) or
 // 503 (model overloaded) — both are worth one retry before giving up,
 // since the next attempt often succeeds.
-async function fetchWithRetry(body: unknown, retries = 2): Promise<Response> {
+async function fetchWithRetry(body: unknown, apiKey: string, retries = 2): Promise<Response> {
   let lastResponse: Response | undefined;
   for (let attempt = 0; attempt <= retries; attempt++) {
-    const response = await fetch(`${GENERATE_URL}?key=${config.geminiApiKey}`, {
+    const response = await fetch(`${GENERATE_URL}?key=${apiKey}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -30,17 +30,23 @@ async function fetchWithRetry(body: unknown, retries = 2): Promise<Response> {
 /**
  * Calls Gemini with a JSON schema (Gemini's OpenAPI-subset format, e.g.
  * `{ type: "OBJECT", properties: {...}, required: [...] }`) and returns
- * the parsed, schema-conforming response.
+ * the parsed, schema-conforming response. `apiKey` is the caller's
+ * per-request visitor key (falls back to the server's own .env key for
+ * local single-user runs — see config.resolveGeminiApiKey).
  */
-export async function generateStructured<T>(prompt: string, responseSchema: object): Promise<T> {
-  const response = await fetchWithRetry({
-    contents: [{ parts: [{ text: prompt }] }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema,
-      temperature: 0,
+export async function generateStructured<T>(prompt: string, responseSchema: object, apiKey?: string): Promise<T> {
+  const resolvedKey = resolveGeminiApiKey(apiKey);
+  const response = await fetchWithRetry(
+    {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema,
+        temperature: 0,
+      },
     },
-  });
+    resolvedKey,
+  );
 
   if (!response.ok) {
     throw new Error(`Gemini generateContent failed (${response.status}): ${await response.text()}`);

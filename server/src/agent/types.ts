@@ -19,10 +19,22 @@ export interface Citation {
   quote: string;
 }
 
+// Distinguishes *why* an answer has no citations, so the UI can respond
+// appropriately instead of showing an alarming "no evidence" banner for
+// every non-grounded case:
+// - "grounded": a real evidence-backed answer with citations.
+// - "no_evidence": a genuine research question, but PubMed/ClinVar came
+//   back empty — the "no answer without evidence" refusal.
+// - "declined": not a research question at all (off-topic, blocked
+//   input, or just a conversational aside like "thanks"/"ok") — this is
+//   a normal, not-alarming reply, not a failed search.
+export type AnswerType = "grounded" | "no_evidence" | "declined";
+
 export interface SynthesizedAnswer {
   answer: string;
   citations: Citation[];
   hasEvidence: boolean;
+  answerType: AnswerType;
 }
 
 // One real, measured step of the agent's execution — this is what the

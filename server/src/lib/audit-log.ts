@@ -21,6 +21,10 @@ export interface AuditEvent {
   message: string;
   durationMs?: number;
   details?: Record<string, unknown>;
+  // Which visitor this event belongs to (HTTP bridge, X-Client-Id header)
+  // — undefined for local/MCP usage, where there's no visitor concept.
+  // Lets a public deployment show each visitor only their own activity.
+  clientId?: string;
 }
 
 const MAX_IN_MEMORY = 500;
@@ -70,8 +74,14 @@ export function logEvent(event: Omit<AuditEvent, "id" | "timestamp">): AuditEven
   return full;
 }
 
-export function getRecentEvents(limit = 100): AuditEvent[] {
-  return buffer.slice(-limit).reverse();
+// clientId undefined -> only the shared "no client" bucket (local/MCP
+// usage), never everyone's data — a caller has to actually present a
+// clientId to see that client's own entries. See AuditEvent.clientId.
+export function getRecentEvents(limit = 100, clientId?: string): AuditEvent[] {
+  return buffer
+    .filter((e) => e.clientId === clientId)
+    .slice(-limit)
+    .reverse();
 }
 
 /** Loads persisted history from disk into the in-memory buffer (call once at startup). */

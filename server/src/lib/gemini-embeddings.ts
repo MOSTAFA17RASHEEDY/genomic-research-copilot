@@ -1,5 +1,5 @@
 import { Embeddings, type EmbeddingsParams } from "@langchain/core/embeddings";
-import { config } from "./config.js";
+import { resolveGeminiApiKey } from "./config.js";
 import { GEMINI_EMBEDDING_MODEL } from "./gemini.js";
 
 // Direct REST calls instead of @langchain/google-genai's embeddings class:
@@ -24,8 +24,8 @@ interface BatchEmbedContentsResponse {
   embeddings: { values: number[] }[];
 }
 
-async function embedOne(text: string, taskType: GeminiTaskType): Promise<number[]> {
-  const response = await fetch(`${EMBED_URL}:embedContent?key=${config.geminiApiKey}`, {
+async function embedOne(text: string, taskType: GeminiTaskType, apiKey: string): Promise<number[]> {
+  const response = await fetch(`${EMBED_URL}:embedContent?key=${apiKey}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -41,9 +41,9 @@ async function embedOne(text: string, taskType: GeminiTaskType): Promise<number[
   return data.embedding.values;
 }
 
-async function embedBatch(texts: string[], taskType: GeminiTaskType): Promise<number[][]> {
+async function embedBatch(texts: string[], taskType: GeminiTaskType, apiKey: string): Promise<number[][]> {
   if (texts.length === 0) return [];
-  const response = await fetch(`${EMBED_URL}:batchEmbedContents?key=${config.geminiApiKey}`, {
+  const response = await fetch(`${EMBED_URL}:batchEmbedContents?key=${apiKey}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -67,19 +67,24 @@ async function embedBatch(texts: string[], taskType: GeminiTaskType): Promise<nu
 const BATCH_SIZE = 20;
 
 export class GeminiEmbeddings extends Embeddings {
-  constructor(params: EmbeddingsParams = {}) {
+  private apiKey: string;
+
+  constructor(apiKey?: string, params: EmbeddingsParams = {}) {
     super(params);
+    // Resolved once here (not lazily per call) so a missing key fails
+    // fast when the embeddings instance is constructed, not mid-batch.
+    this.apiKey = resolveGeminiApiKey(apiKey);
   }
 
   async embedQuery(text: string): Promise<number[]> {
-    return embedOne(text, "RETRIEVAL_QUERY");
+    return embedOne(text, "RETRIEVAL_QUERY", this.apiKey);
   }
 
   async embedDocuments(documents: string[]): Promise<number[][]> {
     const results: number[][] = [];
     for (let i = 0; i < documents.length; i += BATCH_SIZE) {
       const batch = documents.slice(i, i + BATCH_SIZE);
-      results.push(...(await embedBatch(batch, "RETRIEVAL_DOCUMENT")));
+      results.push(...(await embedBatch(batch, "RETRIEVAL_DOCUMENT", this.apiKey)));
     }
     return results;
   }

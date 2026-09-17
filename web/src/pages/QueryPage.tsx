@@ -1,6 +1,9 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { runResearch } from "../lib/api";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { checkHealth, streamResearch } from "../lib/api";
+import { getApiKey } from "../lib/client-context";
+import { AgentProgress } from "../components/AgentProgress";
+import type { TraceStep } from "../lib/types";
 
 const SUGGESTED_QUERIES = [
   { text: "Is BRCA1 c.68_69delAG pathogenic?", tag: "HEREDITARY ONCOLOGY" },
@@ -12,17 +15,29 @@ const SUGGESTED_QUERIES = [
 export function QueryPage() {
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
+  const [liveSteps, setLiveSteps] = useState<TraceStep[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [needsKey, setNeedsKey] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    checkHealth()
+      .then((h) => setNeedsKey(h.requiresApiKey && !getApiKey()))
+      .catch(() => setNeedsKey(false));
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!question.trim() || loading) return;
+    if (!question.trim() || loading || needsKey) return;
     setLoading(true);
+    setLiveSteps([]);
     setError(null);
     try {
-      const result = await runResearch(question.trim());
-      navigate(`/answer/${result.historyId}`, { state: { result, question: question.trim() } });
+      const { result } = streamResearch(question.trim(), undefined, (step) =>
+        setLiveSteps((prev) => [...prev, step]),
+      );
+      const finalResult = await result;
+      navigate(`/answer/${finalResult.historyId}`, { state: { result: finalResult, question: question.trim() } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
       setLoading(false);
@@ -50,6 +65,21 @@ export function QueryPage() {
         </p>
       </header>
 
+      {needsKey && (
+        <div className="mb-8 border border-attention bg-surface px-4 py-3">
+          <p className="mb-1 font-sans text-label-md font-semibold uppercase tracking-wide text-attention">
+            Add your Gemini API key to get started
+          </p>
+          <p className="font-sans text-body-sm text-ink-muted">
+            This app runs on your own free Gemini key — nothing shared, nothing paid.{" "}
+            <Link to="/settings" className="text-verified underline underline-offset-2">
+              Add it in Settings
+            </Link>
+            , it takes a minute.
+          </p>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="mb-12 border border-hairline bg-surface">
         <div className="flex items-center justify-between border-b border-hairline bg-canvas px-4 py-2">
           <span className="font-sans text-label-sm font-semibold uppercase tracking-wider text-ink-muted">
@@ -64,25 +94,33 @@ export function QueryPage() {
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Enter a clinical or functional question (e.g. ACMG classification for BRCA1 c.68_69delAG, or therapeutic resistance associated with EGFR T790M)…"
           rows={4}
-          className="w-full resize-none border-0 bg-transparent p-4 font-serif text-body-lg text-ink placeholder:text-ink-muted/70 focus:outline-none"
+          disabled={loading}
+          className="w-full resize-none border-0 bg-transparent p-4 font-serif text-body-lg text-ink placeholder:text-ink-muted/70 focus:outline-none disabled:opacity-60"
         />
         <div className="flex items-center justify-between border-t border-hairline bg-canvas px-4 py-3">
           <button
             type="button"
             onClick={() => setQuestion("")}
-            className="font-sans text-label-md text-ink-muted hover:text-ink"
+            disabled={loading}
+            className="font-sans text-label-md text-ink-muted hover:text-ink disabled:opacity-40"
           >
             Clear
           </button>
           <button
             type="submit"
-            disabled={!question.trim() || loading}
+            disabled={!question.trim() || loading || needsKey}
             className="bg-verified px-4 py-2 font-sans text-label-lg font-bold uppercase tracking-wide text-surface transition-colors hover:bg-verified-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Searching…" : "Execute Evidentiary Search →"}
           </button>
         </div>
       </form>
+
+      {loading && (
+        <div className="mb-12">
+          <AgentProgress steps={liveSteps} done={false} />
+        </div>
+      )}
 
       {error && (
         <div className="mb-8 border border-alert bg-surface px-4 py-3 font-sans text-body-sm text-alert">

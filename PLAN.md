@@ -403,3 +403,166 @@ so work can resume in a new session without re-deriving context.
       — `research_query` still returns clean 5-citation grounded answers,
       and `audit_log` correctly shows entries from both the MCP surface
       and the earlier HTTP-bridge testing merged in one place.
+- [x] Pushed to GitHub as a new public repo
+      (github.com/MOSTAFA17RASHEEDY/genomic-research-copilot). Per the
+      user's request, rewrote all 5 commit messages before the first push
+      (safe to do pre-push, nothing shared yet) to drop the AI co-author
+      line project-wide, not just going forward.
+
+## Phase 6 — Follow-up chat, real streaming progress, MCP tab (post-launch)
+User feedback after trying Phase 5's UI: no way to ask a follow-up once an
+answer loads, no visible progress during the 10-40s wait, and no in-app
+explanation of the MCP integration (only in the README).
+
+- [x] **Follow-up chat**: added `conversationHistory` to agent state
+      (`ConversationTurn[]`, caller-provided, not written by any node) and
+      threaded it into both `planQuery`'s and `synthesize`'s prompts so a
+      follow-up like "what about its penetrance?" resolves "it" against
+      the prior turn. `query-history.ts` gained `conversationId`/
+      `turnIndex` (first turn's own id becomes the thread's
+      conversationId) and `getConversation()`; `AnswerPage` now renders a
+      full thread (newest turn gets the original sticky-sidebar layout,
+      older turns render compactly with evidence stacked inline) with a
+      persistent "Ask a follow-up" box at the bottom. Verified live: asked
+      "What about its penetrance in ovarian cancer specifically?" after a
+      BRCA1 question — correctly resolved to BRCA1, found fresh relevant
+      evidence (a different citation than turn 1), answered coherently.
+- [x] **Real streaming progress, not a fake progress bar**: discovered
+      LangGraph's dual-stream-mode API (`streamMode: ["updates", "custom"]`,
+      each yielded item a `[mode, payload]` tuple) plus `config.writer()`/
+      `getWriter(config)`, which let a node push a custom event the
+      *instant* it happens rather than only when the whole node returns —
+      this mattered because Phase 5's bug-fix collapsed 3 steps into one
+      `retrieveEvidence` node, which would otherwise have delivered all 3
+      of its trace steps in one batch at the end. Threaded
+      `LangGraphRunnableConfig` through every node and helper so each
+      `traceStep()` call fires the writer immediately. New
+      `POST /api/research/stream` (SSE) endpoint using this — verified via
+      raw timing test that steps now arrive spread across the whole
+      request (e.g. +1.5s, +3.8s, +4.9s, +7.1s) instead of bursting
+      together. `AgentProgress` component shows completed steps with real
+      durations plus a spinner on the predicted next step (prediction
+      only picks which placeholder to show — every completed entry is
+      real server data). `QueryPage` and follow-ups on `AnswerPage` both
+      use this.
+- [x] **MCP integration tab**: new `/mcp` page, backed by
+      `GET /api/mcp-info` which reads the *actual* registered tool
+      configs (title/description) and computes the real resolved absolute
+      path to `mcp-server.ts` on this machine — not a hardcoded/duplicated
+      description that could drift from the real tools. Shows the run
+      command, a ready-to-paste Claude Desktop config block (with copy
+      buttons), and all 7 tools with their real descriptions.
+- [x] **Confirmed working end to end in a real browser**: submitted a
+      question and watched live step-by-step progress (checkmarks +
+      real durations) appear during the wait; asked a follow-up from the
+      answer page and watched it stream in and append to the thread
+      correctly; opened the MCP tab and confirmed the shown path/config
+      match this machine. Zero console errors. Also re-ran the direct
+      agent invocation and the full MCP protocol test to confirm no
+      regressions from threading `config` through every node.
+- [x] **User-reported bug, fixed**: a casual follow-up ("good") after a
+      real answer got the same cold, generic decline as a truly
+      off-topic question ("This tool only answers questions about genes
+      and genetic variants..."), plus the UI showed an alarming ochre
+      "No Evidence Found" banner for what was really just an
+      acknowledgment, not a failed search. Root cause: `SynthesizedAnswer`
+      only had a boolean `hasEvidence`, conflating three different
+      situations (grounded answer / genuine search came up empty / not a
+      research question at all) into one flag. Fixed by adding an
+      `answerType: "grounded" | "no_evidence" | "declined"` field set at
+      every point a `finalAnswer` is constructed, and updating
+      `planQuery`'s prompt to write a warm, context-aware reply for a
+      casual aside in an ongoing conversation ("Glad I could help! Let me
+      know if you have any other questions...") while still giving a
+      proper scope explanation for a genuinely unrelated question — the
+      LLM already had `conversationHistory` in its prompt from the
+      follow-up-chat work, it just wasn't told to use it for tone. The
+      UI now only shows the "No Evidence Found" banner for real
+      `no_evidence` cases; `declined` renders as plain italic text, no
+      banner. Verified with three fresh cases: the exact reported
+      scenario (casual "good" after a BRCA1 question), a genuinely
+      off-topic follow-up ("pasta recipe") to confirm it still explains
+      scope rather than going warm for everything, and a full browser
+      screenshot confirming the UI change.
+
+## Phase 7 — Bring-your-own-key + private per-visitor scoping (post-launch)
+User request: make the web app publishable — anyone can use it by adding
+their own free Gemini key, without needing a server-side key that the
+publisher would have to fund on everyone's behalf.
+
+- [x] **Every Gemini-calling function now takes an optional per-request
+      `apiKey`** instead of reading a single module-level server key:
+      `createGeminiChatModel`, `GeminiEmbeddings` (constructor, not a
+      module singleton anymore — the old singleton would have silently
+      used whichever key built it first, wrong for a multi-visitor
+      server), `generateStructured`, `upsertArticles`,
+      `searchRelevantPassages`. All resolve through a single
+      `config.resolveGeminiApiKey(requestKey)` — the visitor's key always
+      wins, the server's own `.env` key is only a local-dev fallback, and
+      it throws a clear `MissingApiKeyError` (→ HTTP 400 with
+      `needsApiKey: true`) instead of silently sending `undefined` to
+      Google's API and getting a confusing error back.
+      `config.geminiApiKey` itself became optional (`requireEnv` moved to
+      a new `checkRequiredEnv`, called explicitly by `mcp-server.ts` at
+      startup — the MCP path is still local single-user and does need its
+      own key; `http-server.ts` deliberately does not require one).
+- [x] **Realized partway through that "publishable" has a privacy
+      implication beyond just the API key**: query history and the audit
+      log were global lists — anyone visiting a published deployment
+      would see every other visitor's questions (including raw text
+      inside blocked-injection audit details). Addressed it as part of
+      the same request rather than shipping a "publishable" mode with
+      that hole in it: `X-Client-Id` (a `crypto.randomUUID()` the browser
+      generates once and keeps in `localStorage` — not an account, just
+      "this browser") scopes `getRecentQueries`/`getQueryById`/
+      `getConversation`/`getRecentEvents` in `query-history.ts` and
+      `audit-log.ts`; the rate limiter's key is also `${tool}:${clientId}`
+      when present, so one visitor's usage can't lock out another.
+      History entry ids switched from sequential integers to
+      `crypto.randomUUID()` too — defense in depth against enumeration,
+      on top of the clientId ownership check. Verified directly: created
+      an entry as `test-client-A`, confirmed `test-client-B` and a
+      request with no client id at all both saw an empty list, and that
+      the old pre-scoping entries from earlier testing correctly still
+      live in the shared "no client" bucket rather than vanishing or
+      leaking into someone's private view.
+- [x] `web/src/lib/client-context.ts` — `localStorage`-backed
+      `getApiKey`/`setApiKey`/`clearApiKey` and `getOrCreateClientId`;
+      `web/src/lib/api.ts`'s `request()`/`streamResearch()` attach
+      `X-Gemini-Api-Key` (if set) and `X-Client-Id` (always) to every
+      call. New `SettingsPage` (paste/show/hide/clear the key, a link to
+      get a free one, and the browser's own client id shown for
+      transparency). `Header` and `QueryPage` both check `GET
+      /api/health`'s new `requiresApiKey` flag against whether a key is
+      set locally, and show a clear "add your key in Settings" prompt
+      instead of letting a keyless visitor hit a confusing error —
+      `QueryPage`'s submit button is disabled in that state.
+- [x] **Confirmed working end to end**: direct-invoke and full MCP-
+      protocol regression tests (unaffected — MCP still uses its own
+      `.env` key, `checkRequiredEnv` fires correctly at startup); real
+      curl-based scoping test proving two different `X-Client-Id`s get
+      fully isolated history and audit data; full browser test of
+      Settings (save, persists across reload, clear) with zero console
+      errors; confirmed the existing local-dev flow (server has its own
+      `.env` key, no visitor key needed) still works unchanged, so this
+      is additive, not a breaking change for solo/local use.
+- [x] **User-reported layout bug, fixed**: after a follow-up, a large
+      empty gap appeared below a short answer before anything else could
+      render (screenshot showed the answer ending, then a near-empty
+      screen, then the follow-up box far below). First attempted fix
+      (`items-start` on the grid) didn't work and revealed the real
+      cause: CSS grid/flex give each row a height equal to its *tallest*
+      column no matter what alignment is set — align-items only controls
+      whether the shorter column's own box stretches to fill that height,
+      it can't shrink the row itself. Pairing a short new answer against
+      a long multi-citation sticky sidebar in the same row meant that row
+      (and everything waiting to render after it) was always exactly as
+      tall as the sidebar. Real fix: the two-column sticky-sidebar layout
+      now only applies when a conversation has exactly one turn (the
+      case it was designed for); the moment a follow-up exists, every
+      turn — including the newest — switches to the same compact
+      single-column layout already used for older turns, citations
+      listed directly under their own answer instead of in a shared-
+      height side column. Verified by reproducing the exact reported
+      conversation ("hi" then "what is DYSF") and confirming the gap is
+      gone in a real screenshot.

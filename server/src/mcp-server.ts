@@ -14,11 +14,17 @@ import {
 import { withAudit } from "./lib/tool-wrapper.js";
 import { loadPersistedEvents } from "./lib/audit-log.js";
 import { loadPersistedQueries } from "./lib/query-history.js";
+import { checkRequiredEnv } from "./lib/config.js";
 
 // This file is the actual MCP server: it speaks the MCP protocol over
 // stdio, so it can be launched directly by Claude Desktop/Code or any
 // other MCP client. Run it with `npm run mcp`, or point an MCP client's
 // config at `node dist/mcp-server.js` after `npm run build`.
+//
+// Unlike http-server.ts (which is meant to be publishable, bring-your-
+// own-key), this is a local single-user tool — there's no per-request
+// visitor to ask for a key, so it needs its own from .env.
+checkRequiredEnv("GEMINI_API_KEY");
 
 const server = new McpServer({
   name: "genomic-research-copilot",

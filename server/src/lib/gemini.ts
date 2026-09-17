@@ -1,5 +1,5 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import { config } from "./config.js";
+import { resolveGeminiApiKey } from "./config.js";
 
 // Free-tier Gemini model for text generation. "gemini-flash-latest"
 // (checked 2026-09-17) currently resolves to a brand-new preview model
@@ -20,9 +20,9 @@ export const GEMINI_CHAT_MODEL = "gemini-flash-lite-latest";
 // "gemini-embedding-001" is the current stable embedding model.
 export const GEMINI_EMBEDDING_MODEL = "gemini-embedding-001";
 
-export function createGeminiChatModel(): ChatGoogleGenerativeAI {
+export function createGeminiChatModel(apiKey?: string): ChatGoogleGenerativeAI {
   return new ChatGoogleGenerativeAI({
-    apiKey: config.geminiApiKey,
+    apiKey: resolveGeminiApiKey(apiKey),
     model: GEMINI_CHAT_MODEL,
     temperature: 0,
   });
