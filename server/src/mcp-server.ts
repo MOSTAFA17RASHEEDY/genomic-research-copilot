@@ -5,8 +5,15 @@ import { pubmedSearchHandler, pubmedSearchToolConfig } from "./tools/pubmed-sear
 import { clinvarLookupHandler, clinvarLookupToolConfig } from "./tools/clinvar-lookup.js";
 import { researchQueryHandler, researchQueryToolConfig } from "./tools/research-query.js";
 import { auditLogHandler, auditLogToolConfig } from "./tools/audit-log.js";
+import {
+  queryHistoryHandler,
+  queryHistoryToolConfig,
+  queryHistoryDetailHandler,
+  queryHistoryDetailToolConfig,
+} from "./tools/query-history.js";
 import { withAudit } from "./lib/tool-wrapper.js";
 import { loadPersistedEvents } from "./lib/audit-log.js";
+import { loadPersistedQueries } from "./lib/query-history.js";
 
 // This file is the actual MCP server: it speaks the MCP protocol over
 // stdio, so it can be launched directly by Claude Desktop/Code or any
@@ -52,9 +59,20 @@ server.registerTool(
   // Cheap, local, read-only — generous limit.
   withAudit("audit_log", { maxRequests: 60, windowMs: 60_000 }, auditLogHandler),
 );
+server.registerTool(
+  "query_history",
+  queryHistoryToolConfig,
+  withAudit("query_history", { maxRequests: 60, windowMs: 60_000 }, queryHistoryHandler),
+);
+server.registerTool(
+  "query_history_detail",
+  queryHistoryDetailToolConfig,
+  withAudit("query_history_detail", { maxRequests: 60, windowMs: 60_000 }, queryHistoryDetailHandler),
+);
 
 async function main() {
   await loadPersistedEvents();
+  await loadPersistedQueries();
   const transport = new StdioServerTransport();
   await server.connect(transport);
   // Nothing is written to stdout here on purpose: stdout is the MCP

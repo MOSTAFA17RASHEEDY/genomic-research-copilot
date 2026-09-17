@@ -36,6 +36,10 @@ function defaultAuditLogPath(): string {
   return path.join(appDataBase(), "genomic-research-copilot", "audit-log.jsonl");
 }
 
+function defaultQueryHistoryPath(): string {
+  return path.join(appDataBase(), "genomic-research-copilot", "query-history.jsonl");
+}
+
 export const config = {
   geminiApiKey: requireEnv("GEMINI_API_KEY"),
   ncbiApiKey: process.env.NCBI_API_KEY || undefined,
@@ -43,4 +47,6 @@ export const config = {
   ncbiContactEmail: process.env.NCBI_CONTACT_EMAIL || undefined,
   lancedbPath: process.env.LANCEDB_PATH || defaultLancedbPath(),
   auditLogPath: process.env.AUDIT_LOG_PATH || defaultAuditLogPath(),
+  queryHistoryPath: process.env.QUERY_HISTORY_PATH || defaultQueryHistoryPath(),
+  httpPort: Number(process.env.HTTP_PORT || 4300),
 };

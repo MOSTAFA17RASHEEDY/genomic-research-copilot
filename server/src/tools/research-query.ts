@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { researchAgent } from "../agent/graph.js";
+import { saveQuery } from "../lib/query-history.js";
+import type { SynthesizedAnswer, TraceStep } from "../agent/types.js";
 
 export const researchQueryInputSchema = {
   question: z
@@ -24,13 +26,32 @@ export const researchQueryToolConfig = {
   inputSchema: researchQueryInputSchema,
 };
 
-export async function researchQueryHandler({ question }: { question: string }) {
+export interface ResearchQueryResult {
+  answer: SynthesizedAnswer;
+  trace: TraceStep[];
+  historyId: string;
+}
+
+/**
+ * Runs the full agent and records the result in query history — shared
+ * by both the MCP tool handler below and the HTTP bridge (web/'s
+ * backend), so there's exactly one place this happens rather than
+ * duplicated logic per entry point.
+ */
+export async function runResearchQuery(question: string): Promise<ResearchQueryResult> {
   const result = await researchAgent.invoke({ question });
   const answer = result.finalAnswer;
 
   if (!answer) {
     throw new Error("Agent finished without producing an answer (this is a bug, not a normal 'no evidence' case).");
   }
+
+  const historyEntry = saveQuery(question, answer, result.trace);
+  return { answer, trace: result.trace, historyId: historyEntry.id };
+}
+
+export async function researchQueryHandler({ question }: { question: string }) {
+  const { answer } = await runResearchQuery(question);
 
   return {
     content: [

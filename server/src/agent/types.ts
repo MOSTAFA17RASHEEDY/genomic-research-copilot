@@ -24,3 +24,14 @@ export interface SynthesizedAnswer {
   citations: Citation[];
   hasEvidence: boolean;
 }
+
+// One real, measured step of the agent's execution — this is what the
+// "Agent Reasoning Trace" UI reads from. Every field here is something
+// that actually happened during this run, not a fabricated metric.
+export interface TraceStep {
+  step: string; // node name, e.g. "planQuery"
+  label: string; // human-readable label, e.g. "Query Planning & Scope Check"
+  startedAt: string; // ISO timestamp
+  durationMs: number;
+  summary: string; // what actually happened, e.g. "Found 8 PubMed articles"
+}

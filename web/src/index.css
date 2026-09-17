@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/*
+  Design tokens ported from
+  stitch_genomic_evidence_copilot/editorial_scientific_rigor/DESIGN.md
+  ("Editorial Scientific Rigor" — paper/journal aesthetic, sharp corners,
+  no shadows, tri-font hierarchy). This is a light-only design by intent,
+  not an oversight — the whole point is to read like archival print.
+*/
+@theme {
+  /* Colors: DESIGN.md's "Colors" section values (paper/ink/evidence accents) */
+  --color-canvas: #f6f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #1a2421;
+  --color-ink-muted: #4a5853;
+  --color-hairline: #dce1dc;
+  --color-verified: #1f6f5c;
+  --color-verified-hover: #165446;
+  --color-attention: #c08a2e;
+  --color-alert: #a6402e;
+
+  /* Typography: three families per DESIGN.md's tri-font hierarchy */
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+
+  /* Named text sizes from DESIGN.md's typography scale */
+  --text-headline-xl: 36px;
+  --text-headline-xl--line-height: 44px;
+  --text-headline-xl--letter-spacing: -0.02em;
+
+  --text-headline-lg: 26px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.01em;
+
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 28px;
+
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 28px;
+
+  --text-body-md: 15px;
+  --text-body-md--line-height: 24px;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.01em;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.02em;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.05em;
+
+  --text-code-md: 13px;
+  --text-code-md--line-height: 18px;
+
+  --text-code-sm: 11px;
+  --text-code-sm--line-height: 16px;
+
+  /* Named spacing from DESIGN.md's rhythm */
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2.5rem;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+}

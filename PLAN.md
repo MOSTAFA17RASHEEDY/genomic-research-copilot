@@ -321,10 +321,85 @@ so work can resume in a new session without re-deriving context.
       reports every call including ones from an earlier, separate server
       process.
 
-## Phase 5 — Real UI + polish (not started)
-- [ ] React/Tailwind frontend built from the Stitch screens, wired to the
-      backend/agent.
-- [ ] `README.md` (what it is, architecture, how to run, confirm it's
-      free) matching `Bio Pipeline Dashboard`'s style.
-- [ ] Confirm the whole thing runs locally at zero cost and works as a
-      real MCP server (e.g. pluggable into Claude Desktop config).
+## Phase 5 — Real UI + polish
+- [x] `web/` scaffolded with Vite + React + TypeScript + React Router,
+      Tailwind v4 (`@tailwindcss/vite`, CSS-first `@theme` config — no
+      `tailwind.config.js` needed). Design tokens (colors, the three
+      typefaces, named type scale, named spacing) ported directly from
+      `editorial_scientific_rigor/DESIGN.md` into `web/src/index.css`, not
+      approximated. Google Fonts loaded for Source Serif 4 / IBM Plex Sans
+      / JetBrains Mono, matching the Stitch source exactly.
+- [x] `server/src/http-server.ts` — a thin Express bridge (`POST
+      /api/research`, `GET /api/audit-log`, `GET /api/history[/:id]`).
+      Browsers can't speak MCP's stdio JSON-RPC directly, so this exposes
+      the *exact same* underlying functions the MCP tools use
+      (`runResearchQuery`, `getRecentEvents`, `getRecentQueries`) as plain
+      REST — no logic duplicated between the MCP and HTTP surfaces. Runs
+      as a separate process from `mcp-server.ts` with its own independent
+      rate-limit window (in-memory, per-process — an accepted tradeoff for
+      a local single-user tool), but both share the same on-disk audit-log
+      / query-history JSONL files, so entries from either surface show up
+      in both.
+- [x] Added real (not fabricated) data the UI needed that didn't exist
+      yet: `TraceStep` on agent state — every node appends one, with an
+      actual measured `durationMs` and a plain-English summary of what it
+      did — backing the "Agent Reasoning Trace" panel; and
+      `server/src/lib/query-history.ts` (mirrors `audit-log.ts`'s
+      persist-to-JSONL-plus-in-memory-buffer pattern) backing the "Query
+      History" screen, plus matching `query_history`/`query_history_detail`
+      MCP tools for parity.
+- [x] **Real, reproducible LangGraph bug found via browser testing, not
+      caught by any unit-level check**: the original graph had
+      `retrieveLiterature`/`verifyClinVar` fan out from `planQuery` in
+      parallel and join at `synthesize` (alongside `retrieveRelevantPassages`).
+      Because those two branches have different lengths (2 hops vs 1),
+      `synthesize` ran **twice** per query — once on incomplete state
+      ("citing 0 of 5 sources"), once complete — silently wasting a full
+      extra Gemini call every single time. Went through LangGraph's
+      documented fix for exactly this (`addNode(..., { defer: true })`,
+      which creates a `NamedBarrierValue` channel that's supposed to wait
+      for every predecessor) — confirmed it worked on a fresh one-shot
+      process (`npx tsx dev-test-agent.ts`, 2/2 clean runs) but **still
+      double-executed on the long-running server process** serving actual
+      HTTP requests (3/3 runs, via browser and direct `curl`, isolated
+      down to the single `researchAgent.invoke()` call itself). Rather
+      than keep depending on a graph-engine behavior that didn't hold up
+      under this project's actual usage pattern (a compiled graph reused
+      across many invocations, which is the standard/intended usage),
+      restructured `retrieveLiterature` + `retrieveRelevantPassages` +
+      `verifyClinVar` into one `retrieveEvidence` node that runs the same
+      concurrent I/O via plain `Promise.all` — still genuinely parallel,
+      but the graph itself is now strictly linear (`planQuery ->
+      retrieveEvidence -> synthesize`), so no fan-in ambiguity is
+      structurally possible. Re-verified: 2/2 clean on the same
+      long-running process afterward, plus a full clean browser run.
+- [x] Copy adapted per the locked-in decision: dropped the mockups'
+      fictional flourishes (SOC-2/HIPAA badges, cryptographic Merkle
+      roots, a named clinician user, fake build numbers) while keeping the
+      real visual system and the citation/evidence-panel layout — the
+      query screen, answer+evidence screen (inline `[n]` markers linked to
+      an evidence panel with real trust badges), query history, and
+      security/audit log are all built; the separate "Agent Reasoning
+      Trace" mockup screen became a collapsible section on the answer page
+      instead of a standalone route, since its content (execution steps)
+      is naturally part of one answer, not a destination of its own.
+- [x] **Confirmed working end to end in a real browser** (Playwright,
+      driven directly since `chromium-cli` wasn't available in this
+      environment): submitted a real question through the actual UI,
+      waited for real Gemini+NCBI-backed results, and visually confirmed
+      the answer text, inline citation markers, evidence panel with
+      correct trust badges (CONFIRMED / LIMITED EVIDENCE), and reasoning
+      trace all render correctly; then navigated to Query History and
+      Security & Audit Log and confirmed both show real, correct data
+      (including the Phase 4 blocked-injection events, still present
+      after a server restart). Zero browser console errors across the
+      whole flow. Screenshots taken at each step for review.
+- [x] `README.md` written (what it is, architecture, how to run both as a
+      web app and as a real MCP server, cost confirmation) matching
+      `Bio Pipeline Dashboard`'s style and tone.
+- [x] Confirmed the whole thing works as a real MCP server end-to-end
+      after the Phase 5 agent/graph restructuring (`npm run test:tool`,
+      all 7 tools including the new `query_history`/`query_history_detail`)
+      — `research_query` still returns clean 5-citation grounded answers,
+      and `audit_log` correctly shows entries from both the MCP surface
+      and the earlier HTTP-bridge testing merged in one place.

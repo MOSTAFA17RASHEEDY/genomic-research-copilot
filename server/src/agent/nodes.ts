@@ -6,11 +6,17 @@ import { upsertArticles, searchRelevantPassages } from "../lib/vector-store.js";
 import { sanitizeUserText, scanForInjection, redactInjectionAttempts } from "../lib/prompt-injection.js";
 import { logEvent } from "../lib/audit-log.js";
 import type { AgentStateType } from "./state.js";
-import type { Citation, SynthesizedAnswer, TrustLabel } from "./types.js";
+import type { Citation, SynthesizedAnswer, TraceStep, TrustLabel } from "./types.js";
 
 const MAX_PUBMED_RESULTS = 8;
 const MAX_CLINVAR_RESULTS = 5;
 const MAX_PASSAGES = 5;
+
+// Every node's return includes one of these — this is the real, measured
+// data behind the "Agent Reasoning Trace" UI, not a fabricated metric.
+function traceStep(step: string, label: string, startedAt: number, summary: string): TraceStep {
+  return { step, label, startedAt: new Date(startedAt).toISOString(), durationMs: Date.now() - startedAt, summary };
+}
 
 // ---------------------------------------------------------------------------
 // Node 1: planQuery — the agent's entry point, so this is also where
@@ -52,6 +58,7 @@ const PLAN_QUERY_SCHEMA = {
 };
 
 export async function planQuery(state: AgentStateType): Promise<Partial<AgentStateType>> {
+  const startedAt = Date.now();
   const sanitizedQuestion = sanitizeUserText(state.question);
   const injectionScan = scanForInjection(sanitizedQuestion);
   if (injectionScan.flagged) {
@@ -69,7 +76,13 @@ export async function planQuery(state: AgentStateType): Promise<Partial<AgentSta
       citations: [],
       hasEvidence: false,
     };
-    return { isGenomicsQuestion: false, finalAnswer };
+    return {
+      isGenomicsQuestion: false,
+      finalAnswer,
+      trace: [
+        traceStep("planQuery", "Query Planning & Scope Check", startedAt, "Blocked: matched injection phrasing."),
+      ],
+    };
   }
 
   const prompt = `You are the routing step for a genomics evidence tool that ONLY answers questions about \
@@ -99,7 +112,11 @@ User question: ${JSON.stringify(sanitizedQuestion)}`;
       citations: [],
       hasEvidence: false,
     };
-    return { isGenomicsQuestion: false, finalAnswer };
+    return {
+      isGenomicsQuestion: false,
+      finalAnswer,
+      trace: [traceStep("planQuery", "Query Planning & Scope Check", startedAt, "Out of scope: not a gene/variant question.")],
+    };
   }
 
   return {
@@ -107,46 +124,115 @@ User question: ${JSON.stringify(sanitizedQuestion)}`;
     pubmedQuery: result.pubmedQuery || sanitizedQuestion,
     gene: result.gene || undefined,
     variant: result.variant || undefined,
+    trace: [
+      traceStep(
+        "planQuery",
+        "Query Planning & Scope Check",
+        startedAt,
+        `Extracted gene=${result.gene || "n/a"}, variant=${result.variant || "n/a"}. PubMed query: "${result.pubmedQuery || sanitizedQuestion}".`,
+      ),
+    ],
   };
 }
 
 export function routeAfterPlanQuery(state: AgentStateType): string[] {
   if (!state.isGenomicsQuestion) return [END];
-  return ["retrieveLiterature", "verifyClinVar"];
+  return ["retrieveEvidence"];
 }
 
 // ---------------------------------------------------------------------------
-// Node 2a: retrieveLiterature — real PubMed search + index into LanceDB.
+// Node 2: retrieveEvidence — PubMed search + index + semantic ranking, and
+// ClinVar verification, run concurrently via Promise.all inside one node.
+//
+// This used to be three separate graph nodes (retrieveLiterature and
+// verifyClinVar fanning out from planQuery in parallel, then joining at
+// synthesize alongside retrieveRelevantPassages). That version had a real,
+// reproducibly-triggered bug: because the two branches have different
+// lengths (retrieveLiterature -> retrieveRelevantPassages is 2 hops,
+// verifyClinVar is 1 hop), LangGraph's fan-in join — even with the
+// documented `{ defer: true }` node option meant exactly for this case —
+// let `synthesize` run twice on a long-running compiled graph instance
+// (once on partial state, once complete). Confirmed via 5 repeated tests:
+// consistently correct (5 trace steps) on a fresh one-shot process, but
+// consistently double-executing (6 steps, first with 0 sources) on
+// server.ts's long-running process across three different questions.
+// Rather than depend on a graph-execution-engine behavior that didn't
+// hold up under this project's actual usage pattern, the parallel I/O
+// is now done as plain Promise.all inside a single node — no fan-in
+// ambiguity is possible because there's only one path through the graph.
 // ---------------------------------------------------------------------------
 
-export async function retrieveLiterature(state: AgentStateType): Promise<Partial<AgentStateType>> {
-  const articles = await searchPubmed(state.pubmedQuery, MAX_PUBMED_RESULTS);
+async function retrieveLiteratureAndIndex(
+  pubmedQuery: string,
+  question: string,
+): Promise<{ articles: Awaited<ReturnType<typeof searchPubmed>>; passages: Awaited<ReturnType<typeof searchRelevantPassages>>; trace: TraceStep[] }> {
+  const literatureStart = Date.now();
+  const articles = await searchPubmed(pubmedQuery, MAX_PUBMED_RESULTS);
   await upsertArticles(articles);
-  return { pubmedArticles: articles };
+  const literatureStep = traceStep(
+    "retrieveLiterature",
+    "PubMed Search & Index",
+    literatureStart,
+    `Found ${articles.length} article${articles.length === 1 ? "" : "s"} for "${pubmedQuery}"; embedded into local vector store.`,
+  );
+
+  const passagesStart = Date.now();
+  const passages = await searchRelevantPassages(sanitizeUserText(question), MAX_PASSAGES);
+  const passagesStep = traceStep(
+    "retrieveRelevantPassages",
+    "Semantic Relevance Ranking",
+    passagesStart,
+    `Selected ${passages.length} passage${passages.length === 1 ? "" : "s"} most relevant to the question by cosine similarity.`,
+  );
+
+  return { articles, passages, trace: [literatureStep, passagesStep] };
 }
 
-// ---------------------------------------------------------------------------
-// Node 2b: verifyClinVar — real ClinVar lookup (runs in parallel with
-// literature retrieval; both feed the synthesis step).
-// ---------------------------------------------------------------------------
-
-export async function verifyClinVar(state: AgentStateType): Promise<Partial<AgentStateType>> {
-  if (!state.gene) return { clinvarRecords: [] };
-  const query = state.variant ? `${state.gene} ${state.variant}` : state.gene;
+async function verifyClinVarRecords(
+  gene: string | undefined,
+  variant: string | undefined,
+): Promise<{
+  records: Awaited<ReturnType<typeof lookupClinVar>>["records"];
+  fallbackNotice: string | undefined;
+  trace: TraceStep[];
+}> {
+  const startedAt = Date.now();
+  if (!gene) {
+    return {
+      records: [],
+      fallbackNotice: undefined,
+      trace: [traceStep("verifyClinVar", "ClinVar Verification", startedAt, "Skipped: no gene identified in the question.")],
+    };
+  }
+  const query = variant ? `${gene} ${variant}` : gene;
   const { records, fallbackNotice } = await lookupClinVar(query, MAX_CLINVAR_RESULTS);
-  return { clinvarRecords: records, clinvarFallbackNotice: fallbackNotice };
+  return {
+    records,
+    fallbackNotice,
+    trace: [
+      traceStep(
+        "verifyClinVar",
+        "ClinVar Verification",
+        startedAt,
+        `Found ${records.length} ClinVar record${records.length === 1 ? "" : "s"} for "${query}".${fallbackNotice ? " (gene-level fallback used)" : ""}`,
+      ),
+    ],
+  };
 }
 
-// ---------------------------------------------------------------------------
-// Node 3: retrieveRelevantPassages — semantic search over everything
-// indexed in LanceDB so far (this query's fresh articles, plus anything
-// from earlier questions), ranked by relevance to the actual question
-// rather than PubMed's own keyword ranking.
-// ---------------------------------------------------------------------------
+export async function retrieveEvidence(state: AgentStateType): Promise<Partial<AgentStateType>> {
+  const [literature, clinvar] = await Promise.all([
+    retrieveLiteratureAndIndex(state.pubmedQuery, state.question),
+    verifyClinVarRecords(state.gene, state.variant),
+  ]);
 
-export async function retrieveRelevantPassages(state: AgentStateType): Promise<Partial<AgentStateType>> {
-  const passages = await searchRelevantPassages(sanitizeUserText(state.question), MAX_PASSAGES);
-  return { retrievedPassages: passages };
+  return {
+    pubmedArticles: literature.articles,
+    retrievedPassages: literature.passages,
+    clinvarRecords: clinvar.records,
+    clinvarFallbackNotice: clinvar.fallbackNotice,
+    trace: [...literature.trace, ...clinvar.trace],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -217,6 +303,7 @@ const SYNTHESIS_SCHEMA = {
 };
 
 export async function synthesize(state: AgentStateType): Promise<Partial<AgentStateType>> {
+  const startedAt = Date.now();
   const passages = state.retrievedPassages;
   const clinvarRecords = state.clinvarRecords;
 
@@ -230,7 +317,12 @@ export async function synthesize(state: AgentStateType): Promise<Partial<AgentSt
       citations: [],
       hasEvidence: false,
     };
-    return { finalAnswer };
+    return {
+      finalAnswer,
+      trace: [
+        traceStep("synthesize", "Answer Synthesis", startedAt, "No evidence found — declined to answer without evidence."),
+      ],
+    };
   }
 
   const sources: SynthesisSource[] = [];
@@ -374,5 +466,15 @@ ${blocks.join("\n\n")}`;
     citations,
     hasEvidence: true,
   };
-  return { finalAnswer };
+  return {
+    finalAnswer,
+    trace: [
+      traceStep(
+        "synthesize",
+        "Answer Synthesis",
+        startedAt,
+        `Synthesized answer citing ${citations.length} of ${sources.length} available source${sources.length === 1 ? "" : "s"}.`,
+      ),
+    ],
+  };
 }

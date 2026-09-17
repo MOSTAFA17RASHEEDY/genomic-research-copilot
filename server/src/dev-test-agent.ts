@@ -5,3 +5,7 @@ console.log("Question:", question);
 
 const result = await researchAgent.invoke({ question });
 console.log(JSON.stringify(result.finalAnswer, null, 2));
+console.log(
+  "\nTrace steps:",
+  result.trace.map((t: { step: string; summary: string }) => `${t.step}: ${t.summary}`),
+);
