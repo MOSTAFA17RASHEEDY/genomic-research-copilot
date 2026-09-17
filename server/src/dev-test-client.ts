@@ -2,9 +2,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 // Dev-only smoke test: spawns our own MCP server as a subprocess (exactly
-// like Claude Desktop/Code would) and calls the `ask_gemini` tool over the
-// real MCP protocol, to prove the whole pipe works end to end:
-// this process -> MCP client -> stdio -> MCP server -> Gemini API -> back.
+// like Claude Desktop/Code would) and calls each tool over the real MCP
+// protocol, to prove the whole pipe works end to end for every tool:
+// this process -> MCP client -> stdio -> MCP server -> real API -> back.
 //
 // Run with: npm run test:tool
 async function main() {
@@ -26,22 +26,42 @@ async function main() {
     tools.map((t) => t.name),
   );
 
-  console.log("\nCalling ask_gemini...");
-  const result = await client.callTool(
+  // Gemini's free tier can be slow on a cold first request (observed ~95s
+  // once, ~13s normally) — give every call more room than the 60s default.
+  const timeout = { timeout: 120_000 };
+
+  console.log("\n=== ask_gemini ===");
+  const geminiResult = await client.callTool(
     {
       name: "ask_gemini",
-      arguments: {
-        question: "In one short sentence, what does the gene BRCA1 do?",
-      },
+      arguments: { question: "In one short sentence, what does the gene BRCA1 do?" },
     },
     undefined,
-    // Gemini's free tier can be slow on a cold first request (observed
-    // ~95s once, ~13s normally) — give it more room than the 60s default.
-    { timeout: 120_000 },
+    timeout,
   );
+  console.log(JSON.stringify(geminiResult, null, 2));
 
-  console.log("\n--- Gemini response via MCP tool call ---");
-  console.log(JSON.stringify(result, null, 2));
+  console.log("\n=== pubmed_search ===");
+  const pubmedResult = await client.callTool(
+    {
+      name: "pubmed_search",
+      arguments: { query: "BRCA1 pathogenic variant breast cancer risk", maxResults: 1 },
+    },
+    undefined,
+    timeout,
+  );
+  console.log(JSON.stringify(pubmedResult, null, 2));
+
+  console.log("\n=== clinvar_lookup ===");
+  const clinvarResult = await client.callTool(
+    {
+      name: "clinvar_lookup",
+      arguments: { query: "BRCA1 c.68_69delAG", maxResults: 2 },
+    },
+    undefined,
+    timeout,
+  );
+  console.log(JSON.stringify(clinvarResult, null, 2));
 
   await client.close();
 }

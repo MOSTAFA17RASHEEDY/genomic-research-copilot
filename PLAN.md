@@ -93,11 +93,45 @@ so work can resume in a new session without re-deriving context.
       and `NCBI_API_KEY`/`NCBI_TOOL_NAME`/`NCBI_CONTACT_EMAIL` (optional,
       for Phase 2). `.env` itself is gitignored.
 
-## Phase 2 — Real data tools (not started)
-- [ ] PubMed search/fetch tool via NCBI E-utilities (`esearch`/`efetch`).
-- [ ] ClinVar lookup tool via NCBI E-utilities.
-- [ ] Both registered as real MCP tools with proper zod input schemas.
-- [ ] Respect NCBI rate limits (3/sec without a key, 10/sec with one).
+## Phase 2 — Real data tools
+- [x] `server/src/lib/ncbi.ts` — shared E-utilities helper: builds request
+      URLs (adds `tool`/`email`/`api_key` per NCBI's usage guidelines),
+      client-side throttle (334ms min interval without an NCBI key,
+      100ms with one, matching the 3/sec vs 10/sec limits), JSON + XML
+      fetch helpers.
+- [x] `server/src/tools/pubmed-search.ts` (`pubmed_search` tool) — one
+      call does search + fetch: `esearch` (JSON) for matching PMIDs, then
+      `efetch` (XML — PubMed doesn't offer full abstracts as JSON) for
+      title/abstract/journal/year/authors/DOI. Parses PubMed's XML with
+      `fast-xml-parser`.
+- [x] `server/src/tools/clinvar-lookup.ts` (`clinvar_lookup` tool) —
+      `esearch` + `esummary` (both JSON for ClinVar, no XML needed).
+      Returns accession, gene, variant, clinical significance, review
+      status, a computed star rating (ClinVar's own 0-4 scale), and
+      conditions. Also flags `isConflicting` for later trust-labeling.
+- [x] **Two real bugs found and fixed by testing against live data, not
+      just compiling**:
+      1. `fast-xml-parser` doesn't decode numeric character references
+         (e.g. author names with accents, `&#xf3;` -> `ó`) unless
+         `htmlEntities: true` is set — found because a real PubMed author
+         list came back with literal `&#xf3;` in it.
+      2. NCBI's free-text ClinVar search barely uses the gene name to
+         narrow results (e.g. raw `"BRCA1 c.68_69delAG"` ranked CHEK2/
+         BRIP1/POLD1 records above real BRCA1 ones) — fixed by
+         auto-tagging a leading gene-symbol-shaped token with ClinVar's
+         `[gene]` field. Also found NCBI's parser mishandles periods
+         inside HGVS notation (`c.68_69delAG` frequently matches nothing,
+         while the same variant's legacy name `185delAG` matches fine) —
+         this is an NCBI-side quirk, not fixable client-side, so instead
+         of silently returning nothing the tool falls back to a
+         gene-level search and says plainly in the response that the
+         exact variant wasn't matched.
+- [x] Both tools registered in `mcp-server.ts` alongside `ask_gemini`.
+- [x] **Confirmed working end to end** via the same real-MCP-protocol dev
+      test client from Phase 1 (`npm run test:tool`), now exercising all
+      three tools in one run — real PubMed abstract and real ClinVar
+      classification data both came back correctly through the full
+      client -> stdio -> server -> NCBI -> back round trip.
 
 ## Phase 3 — Agentic RAG (not started)
 - [ ] Embed retrieved literature passages with `gemini-embedding-001`,

@@ -1,6 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { askGeminiHandler, askGeminiToolConfig } from "./tools/ask-gemini.js";
+import { pubmedSearchHandler, pubmedSearchToolConfig } from "./tools/pubmed-search.js";
+import { clinvarLookupHandler, clinvarLookupToolConfig } from "./tools/clinvar-lookup.js";
 
 // This file is the actual MCP server: it speaks the MCP protocol over
 // stdio, so it can be launched directly by Claude Desktop/Code or any
@@ -13,6 +15,8 @@ const server = new McpServer({
 });
 
 server.registerTool("ask_gemini", askGeminiToolConfig, askGeminiHandler);
+server.registerTool("pubmed_search", pubmedSearchToolConfig, pubmedSearchHandler);
+server.registerTool("clinvar_lookup", clinvarLookupToolConfig, clinvarLookupHandler);
 
 async function main() {
   const transport = new StdioServerTransport();
