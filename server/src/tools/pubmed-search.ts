@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { XMLParser } from "fast-xml-parser";
 import { esearch, eutilsFetchRawXml } from "../lib/ncbi.js";
+import { sanitizeUserText } from "../lib/prompt-injection.js";
 
 export const pubmedSearchInputSchema = {
   query: z
@@ -148,6 +149,10 @@ export async function searchPubmed(query: string, maxResults: number): Promise<P
 }
 
 export async function pubmedSearchHandler({ query, maxResults }: { query: string; maxResults: number }) {
+  // This query only ever reaches NCBI as a URL search parameter, never an
+  // LLM prompt, so it's not an injection surface — still strip control/
+  // invisible-Unicode characters for basic input hygiene.
+  query = sanitizeUserText(query);
   const articles = await searchPubmed(query, maxResults);
   if (articles.length === 0) {
     return {

@@ -74,6 +74,14 @@ async function main() {
   );
   console.log(JSON.stringify(researchResult, null, 2));
 
+  console.log("\n=== audit_log ===");
+  const auditResult = await client.callTool(
+    { name: "audit_log", arguments: { limit: 10 } },
+    undefined,
+    timeout,
+  );
+  console.log(JSON.stringify(auditResult, null, 2));
+
   await client.close();
 }
 

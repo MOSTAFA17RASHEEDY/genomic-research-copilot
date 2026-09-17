@@ -4,6 +4,9 @@ import { askGeminiHandler, askGeminiToolConfig } from "./tools/ask-gemini.js";
 import { pubmedSearchHandler, pubmedSearchToolConfig } from "./tools/pubmed-search.js";
 import { clinvarLookupHandler, clinvarLookupToolConfig } from "./tools/clinvar-lookup.js";
 import { researchQueryHandler, researchQueryToolConfig } from "./tools/research-query.js";
+import { auditLogHandler, auditLogToolConfig } from "./tools/audit-log.js";
+import { withAudit } from "./lib/tool-wrapper.js";
+import { loadPersistedEvents } from "./lib/audit-log.js";
 
 // This file is the actual MCP server: it speaks the MCP protocol over
 // stdio, so it can be launched directly by Claude Desktop/Code or any
@@ -15,12 +18,43 @@ const server = new McpServer({
   version: "0.1.0",
 });
 
-server.registerTool("ask_gemini", askGeminiToolConfig, askGeminiHandler);
-server.registerTool("pubmed_search", pubmedSearchToolConfig, pubmedSearchHandler);
-server.registerTool("clinvar_lookup", clinvarLookupToolConfig, clinvarLookupHandler);
-server.registerTool("research_query", researchQueryToolConfig, researchQueryHandler);
+// Every tool is rate-limited and every call is logged (see
+// lib/tool-wrapper.ts, lib/rate-limiter.ts, lib/audit-log.ts). Limits are
+// per-tool, in requests per minute — this is a single-user local tool, so
+// these exist to protect the free Gemini/NCBI quotas from a runaway loop,
+// not to police multiple users.
+server.registerTool(
+  "ask_gemini",
+  askGeminiToolConfig,
+  withAudit("ask_gemini", { maxRequests: 15, windowMs: 60_000 }, askGeminiHandler),
+);
+server.registerTool(
+  "pubmed_search",
+  pubmedSearchToolConfig,
+  withAudit("pubmed_search", { maxRequests: 20, windowMs: 60_000 }, pubmedSearchHandler),
+);
+server.registerTool(
+  "clinvar_lookup",
+  clinvarLookupToolConfig,
+  withAudit("clinvar_lookup", { maxRequests: 20, windowMs: 60_000 }, clinvarLookupHandler),
+);
+server.registerTool(
+  "research_query",
+  researchQueryToolConfig,
+  // Lower limit: this is the composite tool (a Gemini call, PubMed calls,
+  // a ClinVar call, and a second Gemini call, all per invocation), so it
+  // burns through the free-tier daily quota fastest.
+  withAudit("research_query", { maxRequests: 8, windowMs: 60_000 }, researchQueryHandler),
+);
+server.registerTool(
+  "audit_log",
+  auditLogToolConfig,
+  // Cheap, local, read-only — generous limit.
+  withAudit("audit_log", { maxRequests: 60, windowMs: 60_000 }, auditLogHandler),
+);
 
 async function main() {
+  await loadPersistedEvents();
   const transport = new StdioServerTransport();
   await server.connect(transport);
   // Nothing is written to stdout here on purpose: stdout is the MCP

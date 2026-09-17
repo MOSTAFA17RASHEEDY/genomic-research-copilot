@@ -11,7 +11,8 @@
     "build": "tsc -p tsconfig.json",
     "mcp": "tsx src/mcp-server.ts",
     "test:tool": "tsx src/dev-test-client.ts",
-    "test:agent": "tsx src/dev-test-agent.ts"
+    "test:agent": "tsx src/dev-test-agent.ts",
+    "test:security": "tsx src/dev-test-security.ts"
   },
   "dependencies": {
     "@lancedb/lancedb": "^0.38.0",

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { esearch, eutilsFetchJson } from "../lib/ncbi.js";
+import { sanitizeUserText } from "../lib/prompt-injection.js";
 
 export const clinvarLookupInputSchema = {
   query: z
@@ -186,6 +187,9 @@ export async function lookupClinVar(query: string, maxResults: number): Promise<
 }
 
 export async function clinvarLookupHandler({ query, maxResults }: { query: string; maxResults: number }) {
+  // Same rationale as pubmed-search.ts: this only ever reaches NCBI as a
+  // URL parameter, not an LLM prompt, but basic input hygiene still applies.
+  query = sanitizeUserText(query);
   const { records, fallbackNotice } = await lookupClinVar(query, maxResults);
 
   if (records.length === 0) {
