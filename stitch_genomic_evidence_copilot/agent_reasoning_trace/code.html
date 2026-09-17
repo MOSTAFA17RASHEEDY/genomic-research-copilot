@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#805600", "surface": "#f1fcf7", "tertiary-container": "#a84230", "surface-tint": "#186a57", "on-secondary": "#ffffff", "on-tertiary-container": "#ffd7cf", "primary-fixed-dim": "#8ad5be", "surface-container-highest": "#dae5e0", "on-primary-container": "#a3efd7", "primary": "#005645", "secondary-container": "#ffc160", "surface-container": "#e5f0eb", "surface-container-low": "#ebf6f1", "secondary-fixed-dim": "#f9bc5b", "inverse-primary": "#8ad5be", "surface-container-lowest": "#ffffff", "background": "#f1fcf7", "on-primary": "#ffffff", "on-error": "#ffffff", "error-container": "#ffdad6", "surface-dim": "#d1ddd8", "secondary-fixed": "#ffddb0", "inverse-surface": "#28332f", "on-secondary-container": "#754e00", "on-surface-variant": "#3f4945", "tertiary-fixed": "#ffdad3", "on-background": "#141e1b", "on-secondary-fixed-variant": "#614000", "tertiary": "#882b1b", "on-tertiary-fixed": "#3f0300", "on-error-container": "#93000a", "on-tertiary-fixed-variant": "#822617", "surface-container-high": "#dfebe6", "on-primary-fixed": "#002019", "inverse-on-surface": "#e8f3ee", "outline-variant": "#bec9c4", "tertiary-fixed-dim": "#ffb4a6", "on-primary-fixed-variant": "#005141", "primary-fixed": "#a5f2d9", "surface-variant": "#dae5e0", "outline": "#6f7975", "on-secondary-fixed": "#281800", "primary-container": "#1f6f5c", "surface-bright": "#f1fcf7", "on-tertiary": "#ffffff", "on-surface": "#141e1b", "error": "#ba1a1a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-tablet": "2rem", "gutter-desktop": "2.5rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "space-xs": "0.25rem", "space-md": "1rem", "space-sm": "0.5rem", "margin": "1rem", "gutter": "1.5rem", "margin-desktop": "3rem" }, "fontFamily": { "label-sm": [ "IBM Plex Sans" ], "body-md": [ "\"Source Serif 4\"" ], "headline-lg": [ "\"Source Serif 4\"" ], "headline-xl-mobile": [ "\"Source Serif 4\"" ], "code-sm": [ "JetBrains Mono" ], "headline-md": [ "\"Source Serif 4\"" ], "headline-xl": [ "\"Source Serif 4\"" ], "body-sm": [ "\"Source Serif 4\"" ], "body-lg": [ "\"Source Serif 4\"" ], "code-md": [ "JetBrains Mono" ], "label-lg": [ "IBM Plex Sans" ], "label-md": [ "IBM Plex Sans" ] }, "fontSize": { "label-sm": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "600" } ], "body-md": [ "15px", { "lineHeight": "24px", "fontWeight": "400" } ], "headline-lg": [ "26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "headline-xl-mobile": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "code-sm": [ "11px", { "lineHeight": "16px", "fontWeight": "500" } ], "headline-md": [ "20px", { "lineHeight": "28px", "fontWeight": "600" } ], "headline-xl": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "body-sm": [ "13px", { "lineHeight": "20px", "fontWeight": "400" } ], "body-lg": [ "17px", { "lineHeight": "28px", "fontWeight": "400" } ], "code-md": [ "13px", { "lineHeight": "18px", "fontWeight": "500" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" } ] } } } }</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-[#F6F7F5] border-b border-[#DCE1DC]"><div class="h-14 w-full px-space-md flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VJ9MfFvY8Fdy6ek04Zt1PpDL5AEXcwTW72Z3X6slvnH-NFebCpPX5kOyQVvwcDBH6fV-HYLEYLE-mQyICCBcHG3P0o0dC5bIVgAA6q3GgWZ3JUoE9GDX_9XeEGwdQDsXDpK8IPacaX0EGSk4oZelF7Polq3pLE_jg3NHlQjXmAzXOnsFwi7aWZeOzZqMZ7OPoKfSdbaLyrIfTvsDywf2zX-0yyz-_dd4JHrV0_d8hLFRx7pj7xR3u_jA"/><span class="font-label-lg text-label-lg tracking-tight text-on-surface uppercase">Genomic Research Copilot</span></div><span class="h-4 w-px bg-outline-variant hidden sm:inline-block"></span><div class="hidden sm:flex items-center px-1.5 py-0.5 bg-surface-container-lowest border border-[#DCE1DC] text-outline font-code-sm text-code-sm">Build 2.8.4 • PubMed &amp; ClinVar Connected</div></div><nav class="flex items-center h-full gap-space-lg mx-space-md" data-active-classes="border-b-2 border-primary-container text-primary font-bold"><a aria-current="page" class="h-full flex items-center uppercase tracking-wider transition-colors border-b-2 border-primary-container text-primary font-bold" data-path="research-workspace" href="#">Research Workspace</a><a class="h-full flex items-center text-on-surface-variant hover:text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors" data-path="query-history" href="#">Query History</a><a class="h-full flex items-center text-on-surface-variant hover:text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors" data-path="audit-and-guardrails" href="#">Audit &amp; Guardrails</a></nav><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-1.5 font-code-sm text-code-sm text-on-surface-variant"><span class="inline-block w-2 h-2 bg-primary rounded-full"></span><span>PubMed API Active • ClinVar 2025-02</span></div><span class="hidden lg:inline-block h-4 w-px bg-outline-variant"></span><a class="hidden md:inline-block font-label-sm text-label-sm text-outline hover:text-primary transition-colors underline underline-offset-4" data-path="methods-and-prompt-disclosures" href="#">Methods &amp; Disclosures</a><span class="hidden md:inline-block h-4 w-px bg-outline-variant"></span><div class="flex items-center gap-2"><div class="text-right hidden xl:block"><div class="font-label-sm text-label-sm text-on-surface font-semibold leading-tight">Dr. E. Vance</div><div class="font-code-sm text-[10px] text-outline leading-tight">Clinical Genetics</div></div><span class="material-symbols-outlined text-outline">verified_user</span></div></div></div></header><main class="w-full pt-14 bg-[#F6F7F5]"><div class="flex flex-col w-full">
+<!-- Top Technical Dossier Header -->
+<section class="w-full bg-surface-container-low px-space-md lg:px-margin-desktop py-space-lg">
+<div class="max-w-7xl mx-auto flex flex-col gap-space-md">
+<!-- Breadcrumb & Classification Badge -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2 font-code-sm text-code-sm text-outline">
+<span class="text-primary font-bold uppercase tracking-wider">RUN-8921-XG</span>
+<span>/</span>
+<span>AUDIT-LEDGER</span>
+<span>/</span>
+<span class="text-on-surface">TRACE-LOG</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-surface-container-lowest font-code-sm text-code-sm text-primary uppercase">
+<span class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse"></span>
+            Verified Reproducible
+          </span>
+<span class="font-code-sm text-code-sm text-outline">GRCh38.p14 Canonical</span>
+</div>
+</div>
+<!-- Main Ledger Title & Inspection Metadata -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary block">Clinical Bioinformatics Audit Trace</span>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight mt-0.5">Execution Trace &amp; Evidence Retrieval Log</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl mt-1">
+            Deterministic evaluation trail capturing exact API parameter serialization, latent embeddings, contradiction scans, and reference verification gates for clinical genomics compliance.
+          </p>
+</div>
+<!-- Right quick telemetry stats -->
+<div class="flex items-stretch gap-px bg-outline-variant p-px">
+<div class="bg-surface-container-lowest px-space-md py-space-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Total Duration</span>
+<span class="font-code-md text-code-md font-semibold text-on-surface">1,422 ms</span>
+</div>
+<div class="bg-surface-container-lowest px-space-md py-space-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Hallucination Risk</span>
+<span class="font-code-md text-code-md font-semibold text-primary">0.000 (Grounded)</span>
+</div>
+<div class="bg-surface-container-lowest px-space-md py-space-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Entropy Delta</span>
+<span class="font-code-md text-code-md font-semibold text-on-surface">±0.0001</span>
+</div>
+</div>
+</div>
+<!-- High-Density Machine Parameter Matrix -->
+<div class="bg-surface-container-lowest p-space-md grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline uppercase">Natural Language Query</span>
+<span class="font-code-sm text-code-sm text-on-surface font-semibold truncate" title="BRCA1 c.68_69delAG ACMG classification and penetrance">
+            "BRCA1 c.68_69delAG ACMG classification and penetrance"
+          </span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline uppercase">Synthesizer Architecture</span>
+<div class="flex items-center gap-1.5 font-code-sm text-code-sm text-on-surface">
+<span class="font-semibold">Bio-Synthesizer v3.1</span>
+<span class="text-outline">(Seed: 83921)</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline uppercase">Federated Knowledge Bases</span>
+<span class="font-code-sm text-code-sm text-on-surface truncate">
+            PubMed E-Utils, ClinVar XML, gnomAD v4.1
+          </span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline uppercase">Strict Cryptographic Hash</span>
+<span class="font-code-sm text-code-sm text-outline font-mono truncate" title="SHA256: 4f9e11bc90a823b123d">
+            sha256:4f9e11bc...3b123d
+          </span>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Laboratory Ledger Layout: Grid Split -->
+<section class="w-full px-space-md lg:px-margin-desktop py-space-xl">
+<div class="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-12 gap-space-xl">
+<!-- Center & Major Column: Trace Steps (8 cols) -->
+<div class="xl:col-span-8 flex flex-col gap-space-xl">
+<!-- Trace Control & Filter Ribbon -->
+<div class="flex items-center justify-between bg-surface-container p-space-sm">
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold">Ledger Sequence</span>
+<span class="font-code-sm text-code-sm text-outline">5 of 5 steps completed</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-2 py-1 bg-surface-container-lowest text-on-surface font-label-sm text-label-sm uppercase hover:bg-surface-bright transition-colors" id="toggle-all-btn">
+              Expand All Details
+            </button>
+<button class="px-2 py-1 bg-surface-container-lowest text-primary font-label-sm text-label-sm uppercase hover:bg-surface-bright transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+              Filter View
+            </button>
+</div>
+</div>
+<!-- Notebook Steps Stream -->
+<div class="flex flex-col gap-space-lg">
+<!-- STEP 1: Query Normalization -->
+<article class="bg-surface-container-lowest p-space-lg transition-all" data-step="1">
+<header class="flex items-start justify-between gap-space-md mb-space-md">
+<div class="flex items-start gap-space-md">
+<span class="font-code-sm text-code-sm bg-surface-container px-2 py-1 text-on-surface font-bold">01</span>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface leading-tight">Query Normalization &amp; Nomenclature Translation</h2>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-primary-fixed text-on-primary-fixed font-code-sm text-[10px] uppercase font-semibold">
+<span class="w-1 h-1 bg-primary rounded-full"></span> PASS
+                    </span>
+</div>
+<span class="font-code-sm text-code-sm text-outline mt-0.5 block">Execution Time: +112 ms • Sub-agent: OntoNorm-Transformer</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold">Verified</span>
+</div>
+</header>
+<div class="font-body-md text-body-md text-on-surface mb-space-md leading-relaxed">
+              Translated natural language prompt to standard HGVS nomenclature: <span class="font-code-sm text-code-sm bg-surface-container px-1.5 py-0.5 text-primary font-semibold">BRCA1:c.68_69delAG</span>; cross-referenced and resolved coordinates to dbSNP <span class="font-code-sm text-code-sm bg-surface-container px-1.5 py-0.5 text-on-surface">rs386833395</span> and genomic position <span class="font-code-sm text-code-sm bg-surface-container px-1.5 py-0.5 text-on-surface">chr17:43124030 (GRCh38)</span>.
+            </div>
+<!-- Param Ledger Box -->
+<div class="bg-surface-container-low p-space-md flex flex-col gap-space-sm font-code-sm text-code-sm">
+<div class="flex items-center justify-between text-outline pb-1">
+<span>ONTOLOGY MAPPING RESOLUTION</span>
+<span>HGVS SF-v3.2</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm pt-1">
+<div class="bg-surface-container-lowest p-2">
+<span class="text-outline block text-[10px] uppercase">Historical / Legacy Alias</span>
+<span class="text-on-surface font-semibold">185delAG</span>
+</div>
+<div class="bg-surface-container-lowest p-2">
+<span class="text-outline block text-[10px] uppercase">ClinVar Variation ID</span>
+<span class="text-on-surface font-semibold">VCV000017657</span>
+</div>
+<div class="bg-surface-container-lowest p-2">
+<span class="text-outline block text-[10px] uppercase">Protein Effect</span>
+<span class="text-on-surface font-semibold">p.Glu23Valfs*17</span>
+</div>
+</div>
+</div>
+<footer class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Status: Normalized entity set with 3 alias strings stored in cache.</span>
+<span class="font-code-sm text-code-sm text-primary">Zero Discrepancy</span>
+</footer>
+</article>
+<!-- STEP 2: ClinVar Query -->
+<article class="bg-surface-container-lowest p-space-lg transition-all" data-step="2">
+<header class="flex items-start justify-between gap-space-md mb-space-md">
+<div class="flex items-start gap-space-md">
+<span class="font-code-sm text-code-sm bg-surface-container px-2 py-1 text-on-surface font-bold">02</span>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface leading-tight">ClinVar API Query &amp; Assertion Aggregation</h2>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-primary-fixed text-on-primary-fixed font-code-sm text-[10px] uppercase font-semibold">
+<span class="w-1 h-1 bg-primary rounded-full"></span> PASS
+                    </span>
+</div>
+<span class="font-code-sm text-code-sm text-outline mt-0.5 block">Execution Time: +328 ms • Target: NCBI E-Utilities ClinVar REST</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold">100% Concordance</span>
+</div>
+</header>
+<div class="font-body-md text-body-md text-on-surface mb-space-md leading-relaxed">
+              Dispatched primary variant lookup targeting normalized accession. Retrieved <span class="font-semibold text-on-surface">42 distinct submitter records</span>. All active records register concordant categorization without conflicting assertion anomalies.
+            </div>
+<!-- Code Tool Call Block -->
+<div class="bg-surface-container-low p-space-md font-code-sm text-code-sm">
+<div class="flex items-center justify-between text-outline pb-1.5">
+<span class="font-bold text-on-surface uppercase">Tool Call Dispatch</span>
+<span>REST HTTPS GET</span>
+</div>
+<pre class="bg-surface-container-lowest p-2 text-on-surface overflow-x-auto selection:bg-primary selection:text-on-primary"><code>clinvar_query(variant_id="rs386833395", assembly="GRCh38", strict_filter="expert_panel_only=false")</code></pre>
+<!-- Result Matrix Mini-Table -->
+<div class="mt-space-sm pt-space-sm">
+<div class="text-[10px] uppercase tracking-wider text-outline font-label-sm mb-1.5">Consensus Breakdown: 42 Assertions</div>
+<div class="grid grid-cols-4 gap-2 text-center">
+<div class="bg-surface-container-lowest p-1.5">
+<span class="block text-outline text-[10px]">Pathogenic</span>
+<span class="font-bold text-primary">42</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5">
+<span class="block text-outline text-[10px]">Likely Path</span>
+<span class="font-bold text-on-surface">0</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5">
+<span class="block text-outline text-[10px]">VUS</span>
+<span class="font-bold text-on-surface">0</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5">
+<span class="block text-outline text-[10px]">Benign</span>
+<span class="font-bold text-on-surface">0</span>
+</div>
+</div>
+</div>
+</div>
+<footer class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Review Status: ClinGen ENIGMA Expert Panel (4-Star Gold Standard).</span>
+<span class="font-code-sm text-code-sm text-on-surface">ACMG: PVS1, PS4, PM2_Sup</span>
+</footer>
+</article>
+<!-- STEP 3: PubMed E-Utilities Search -->
+<article class="bg-surface-container-lowest p-space-lg transition-all" data-step="3">
+<header class="flex items-start justify-between gap-space-md mb-space-md">
+<div class="flex items-start gap-space-md">
+<span class="font-code-sm text-code-sm bg-surface-container px-2 py-1 text-on-surface font-bold">03</span>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface leading-tight">PubMed E-Utilities Search &amp; Literature Triage</h2>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-primary-fixed text-on-primary-fixed font-code-sm text-[10px] uppercase font-semibold">
+<span class="w-1 h-1 bg-primary rounded-full"></span> PASS
+                    </span>
+</div>
+<span class="font-code-sm text-code-sm text-outline mt-0.5 block">Execution Time: +489 ms • Literature Classifier: BioBERT-Evidence-Ranker</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface uppercase font-bold">6 Prioritized</span>
+</div>
+</header>
+<div class="font-body-md text-body-md text-on-surface mb-space-md leading-relaxed">
+              Structured Boolean search across Title/Abstract index applying strict inclusion matrices: peer-reviewed human genetics cohorts, journal Impact Factor &gt; 5.0, and clinical trial phase II/III penetrance data.
+            </div>
+<!-- Code Tool Call Block -->
+<div class="bg-surface-container-low p-space-md font-code-sm text-code-sm">
+<div class="flex items-center justify-between text-outline pb-1.5">
+<span class="font-bold text-on-surface uppercase">Tool Call Dispatch</span>
+<span>ESEARCH + ESUMMARY</span>
+</div>
+<pre class="bg-surface-container-lowest p-2 text-on-surface overflow-x-auto selection:bg-primary selection:text-on-primary"><code>pubmed_search(query="(\"BRCA1 c.68_69delAG\" OR \"185delAG\") AND (\"penetrance\" OR \"clinical trial\" OR \"PARP\")", max_results=25)</code></pre>
+</div>
+<!-- Literature Ingestion Roster -->
+<div class="mt-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block mb-2">Evidence Filtration Yield (18 Retrieved → 6 Retained)</span>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between p-2 bg-surface-container-low font-code-sm text-code-sm">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-primary">PMID:28632866</span>
+<span class="text-on-surface">Kuchenbaecker et al. (JAMA 2017)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-outline">Penetrance to age 80</span>
+<span class="px-1.5 bg-surface-container-highest text-on-surface-variant font-bold">WEIGHT: 0.94</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 bg-surface-container-low font-code-sm text-code-sm">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-primary">PMID:32187524</span>
+<span class="text-on-surface">Mavaddat et al. (Am J Hum Genet 2020)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-outline">Polygenic risk scores &amp; penetrance</span>
+<span class="px-1.5 bg-surface-container-highest text-on-surface-variant font-bold">WEIGHT: 0.89</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 bg-surface-container-low font-code-sm text-code-sm">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-primary">PMID:29446700</span>
+<span class="text-on-surface">Litton et al. (NEJM 2018)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-outline">EMBRACA Talazoparib response</span>
+<span class="px-1.5 bg-surface-container-highest text-on-surface-variant font-bold">WEIGHT: 0.81</span>
+</div>
+</div>
+</div>
+</div>
+<footer class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Filters applied: Human cohort, Phase II/III, IF &gt; 5.0.</span>
+<span class="font-code-sm text-code-sm text-outline">12 low-power studies discarded</span>
+</footer>
+</article>
+<!-- STEP 4: Claim Verification & Contradiction Detection -->
+<article class="bg-surface-container-lowest p-space-lg transition-all" data-step="4">
+<header class="flex items-start justify-between gap-space-md mb-space-md">
+<div class="flex items-start gap-space-md">
+<span class="font-code-sm text-code-sm bg-surface-container px-2 py-1 text-on-surface font-bold">04</span>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface leading-tight">Claim Verification &amp; Contradiction Detection</h2>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-secondary-fixed text-on-secondary-fixed font-code-sm text-[10px] uppercase font-semibold">
+<span class="w-1 h-1 bg-secondary rounded-full"></span> VARIANCE FLAG
+                    </span>
+</div>
+<span class="font-code-sm text-code-sm text-outline mt-0.5 block">Execution Time: +391 ms • Embedding Model: Clinical-Sentence-BERT-v2</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-bold">Anomaly Logged</span>
+</div>
+</header>
+<div class="font-body-md text-body-md text-on-surface mb-space-md leading-relaxed">
+              Executed cosine similarity matrix across claim propositions against source sentence spans extracted from <span class="font-code-sm text-code-sm text-on-surface font-semibold">PMID:28632866</span>, <span class="font-code-sm text-code-sm text-on-surface font-semibold">PMID:32187524</span>, and ClinVar assertion accession <span class="font-code-sm text-code-sm text-on-surface font-semibold">RCV000031024</span>.
+            </div>
+<!-- Contradiction Warning Panel -->
+<div class="bg-secondary-fixed/20 p-space-md flex flex-col gap-space-sm font-code-sm text-code-sm">
+<div class="flex items-center justify-between text-secondary pb-1">
+<span class="font-bold uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">priority_high</span>
+                  Cohort Penetrance Variance Detected
+                </span>
+<span class="text-on-secondary-container">Citation [5] Annotation</span>
+</div>
+<div class="text-on-surface font-body-sm text-body-sm leading-relaxed">
+                Found divergence in penetrance upper bounds between founder Ashkenazi Jewish registry data (cumulative breast cancer risk 72% [95% CI: 65-79%]) versus non-Ashkenazi unselected population cohorts (cumulative breast cancer risk 65% [95% CI: 57-72%]).
+              </div>
+<div class="bg-surface-container-lowest p-2 mt-1 text-[11px] text-on-surface flex items-center justify-between">
+<span>Resolution Action: Segregated penetrance statistics by ethnic ancestral stratification in synthesised output.</span>
+<span class="text-secondary font-semibold">Flag Handled</span>
+</div>
+</div>
+<footer class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Cross-validation score: 0.984 semantic fidelity.</span>
+<span class="font-code-sm text-code-sm text-on-surface">Confidence: 99.2%</span>
+</footer>
+</article>
+<!-- STEP 5: Answer Assembly & Footnoting -->
+<article class="bg-surface-container-lowest p-space-lg transition-all" data-step="5">
+<header class="flex items-start justify-between gap-space-md mb-space-md">
+<div class="flex items-start gap-space-md">
+<span class="font-code-sm text-code-sm bg-surface-container px-2 py-1 text-on-surface font-bold">05</span>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface leading-tight">Answer Assembly with Exact Span Footnoting</h2>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-primary-fixed text-on-primary-fixed font-code-sm text-[10px] uppercase font-semibold">
+<span class="w-1 h-1 bg-primary rounded-full"></span> PASS
+                    </span>
+</div>
+<span class="font-code-sm text-code-sm text-outline mt-0.5 block">Execution Time: +102 ms • Token Grounding Verifier: SpanCheck-v1</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold">100% Grounded</span>
+</div>
+</header>
+<div class="font-body-md text-body-md text-on-surface mb-space-md leading-relaxed">
+              Every factual sentence in the generated advisory is bound to an exact genomic coordinate or literature citation index. No ungrounded inferences or speculative classifications escaped the verifier boundary.
+            </div>
+<!-- Verification Metrics Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+<div class="bg-surface-container-low p-space-sm">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Sentences Checked</span>
+<span class="font-code-md text-code-md font-bold text-on-surface">14</span>
+</div>
+<div class="bg-surface-container-low p-space-sm">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Span Footnotes Bound</span>
+<span class="font-code-md text-code-md font-bold text-primary">22 references</span>
+</div>
+<div class="bg-surface-container-low p-space-sm">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Ungrounded Tokens</span>
+<span class="font-code-md text-code-md font-bold text-primary">0 (0.00%)</span>
+</div>
+</div>
+<footer class="mt-space-md pt-space-sm flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Final output validated against ACMG/AMP 2015 variant classification standard.</span>
+<span class="font-code-sm text-code-sm text-primary font-bold">Audit Chain Sealed</span>
+</footer>
+</article>
+</div>
+</div>
+<!-- Right Column: Verification Marginalia & Real-time Verifier Sidebar (4 cols) -->
+<aside class="xl:col-span-4 flex flex-col gap-space-lg">
+<!-- Verification Checklist Card -->
+<div class="bg-surface-container-lowest p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold">Audit Checkpoints</span>
+<span class="font-code-sm text-code-sm text-primary font-bold">5/5 PASS</span>
+</div>
+<ul class="flex flex-col gap-space-md">
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">check_box</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface font-semibold block">Nomenclature Standardization</span>
+<span class="font-body-sm text-body-sm text-outline block">HGVS c.68_69delAG validated against transcript NM_007294.4.</span>
+</div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">check_box</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface font-semibold block">Evidence Source Lineage</span>
+<span class="font-body-sm text-body-sm text-outline block">NCBI ClinVar + PubMed E-Utilities cryptographically verified.</span>
+</div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">check_box</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface font-semibold block">Conflict Resolution Protocol</span>
+<span class="font-body-sm text-body-sm text-outline block">Ancestry penetrance variance logged and annotated at Citation [5].</span>
+</div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">check_box</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface font-semibold block">Exact Text Grounding</span>
+<span class="font-body-sm text-body-sm text-outline block">100% of narrative claims trace to indexed sentence spans.</span>
+</div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">check_box</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface font-semibold block">Deterministic Reproducibility</span>
+<span class="font-body-sm text-body-sm text-outline block">Execution seed locked (83921) with fixed temperature 0.0.</span>
+</div>
+</li>
+</ul>
+</div>
+<!-- Latent Trace Visualization -->
+<div class="bg-surface-container-lowest p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold">Semantic Latency Distribution</span>
+<span class="font-code-sm text-code-sm text-outline">ms / phase</span>
+</div>
+<!-- Pure inline SVG chart under 2KB -->
+<div class="w-full py-2">
+<svg class="w-full h-auto text-primary" fill="none" viewbox="0 0 320 110" xmlns="http://www.w3.org/2000/svg">
+<!-- Grid lines -->
+<line stroke="currentColor" stroke-dasharray="2 2" stroke-opacity="0.1" x1="10" x2="310" y1="20" y2="20"></line>
+<line stroke="currentColor" stroke-dasharray="2 2" stroke-opacity="0.1" x1="10" x2="310" y1="50" y2="50"></line>
+<line stroke="currentColor" stroke-dasharray="2 2" stroke-opacity="0.1" x1="10" x2="310" y1="80" y2="80"></line>
+<!-- Bars for Steps 1-5 -->
+<!-- S1: 112ms -->
+<rect fill="currentColor" fill-opacity="0.3" height="30" width="35" x="25" y="60"></rect>
+<text fill="#6f7975" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="42.5" y="102">S1</text>
+<text fill="#141e1b" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="42.5" y="55">112</text>
+<!-- S2: 328ms -->
+<rect fill="currentColor" fill-opacity="0.5" height="58" width="35" x="85" y="32"></rect>
+<text fill="#6f7975" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="102.5" y="102">S2</text>
+<text fill="#141e1b" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="102.5" y="27">328</text>
+<!-- S3: 489ms -->
+<rect fill="currentColor" fill-opacity="0.8" height="75" width="35" x="145" y="15"></rect>
+<text fill="#6f7975" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="162.5" y="102">S3</text>
+<text fill="#141e1b" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="162.5" y="10">489</text>
+<!-- S4: 391ms -->
+<rect fill="#805600" fill-opacity="0.6" height="65" width="35" x="205" y="25"></rect>
+<text fill="#6f7975" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="222.5" y="102">S4</text>
+<text fill="#141e1b" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="222.5" y="20">391</text>
+<!-- S5: 102ms -->
+<rect fill="currentColor" fill-opacity="0.3" height="28" width="35" x="265" y="62"></rect>
+<text fill="#6f7975" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="282.5" y="102">S5</text>
+<text fill="#141e1b" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="282.5" y="57">102</text>
+</svg>
+</div>
+<div class="mt-space-sm pt-space-sm flex items-center justify-between text-outline font-code-sm text-code-sm">
+<span>Latency Bottleneck:</span>
+<span class="text-on-surface font-semibold">Step 3 (PubMed E-Utilities)</span>
+</div>
+</div>
+<!-- Raw Agent Memory Snapshot -->
+<div class="bg-surface-container-lowest p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-semibold">Prompt Template Inspector</span>
+<span class="font-code-sm text-code-sm text-primary">BIO-CLIN-PROMPT-V4</span>
+</div>
+<div class="bg-surface-container-low p-space-sm text-on-surface font-code-sm text-code-sm overflow-x-auto">
+<span class="text-outline uppercase block text-[10px] mb-1">SYSTEM INSTRUCTION PAYLOAD</span>
+<p class="text-[11px] leading-relaxed text-on-surface-variant font-mono whitespace-pre-wrap">
+[SYSTEM_GUARD]
+Role: Molecular Geneticist Copilot
+Policy: Only assert Pathogenicity if ClinGen panel consensus ≥ 3 stars.
+Constraint: Any ancestral variance MUST generate a dedicated caveat span.
+Seed: 83921 | MaxTokens: 2048 | Temp: 0.00
+            </p>
+</div>
+<div class="mt-space-sm text-right">
+<button class="font-label-sm text-label-sm text-primary uppercase hover:underline">View Unmasked JSON Envelope →</button>
+</div>
+</div>
+</aside>
+</div>
+</section>
+<!-- Sticky Bottom Operational Action Bar -->
+<section class="w-full bg-surface-container px-space-md lg:px-margin-desktop py-space-md sticky bottom-0 z-40">
+<div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-2 font-code-sm text-code-sm text-on-surface">
+<span class="inline-block w-2.5 h-2.5 bg-primary"></span>
+<span>Ledger state: Sealed &amp; Timestamped (2025-02-28 14:32:09 UTC)</span>
+</div>
+</div>
+<!-- Forensic Action Triggers -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="px-space-md py-2 bg-primary text-on-primary font-label-md text-label-md uppercase tracking-wider hover:bg-[#165446] transition-colors flex items-center gap-2" id="download-jsonld-btn">
+<span class="material-symbols-outlined text-[16px]">download</span>
+          Download Complete JSON-LD Execution Log
+        </button>
+<button class="px-space-md py-2 bg-surface-container-lowest text-on-surface font-label-md text-label-md uppercase tracking-wider hover:bg-surface-container-high transition-colors flex items-center gap-2" id="rerun-btn">
+<span class="material-symbols-outlined text-[16px]">replay</span>
+          Re-run with Strict Determinism
+        </button>
+<button class="px-space-md py-2 bg-surface-container-lowest text-on-surface font-label-md text-label-md uppercase tracking-wider hover:bg-surface-container-high transition-colors flex items-center gap-2" id="inspect-prompt-btn">
+<span class="material-symbols-outlined text-[16px]">code</span>
+          Inspect Prompt Template
+        </button>
+</div>
+</div>
+</section>
+<!-- Modal Backdrop for Prompt Template Inspection (Default Hidden) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 hidden items-center justify-center p-space-md" id="prompt-modal">
+<div class="bg-surface-container-lowest max-w-2xl w-full p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm">
+<div>
+<span class="font-label-sm text-label-sm uppercase text-primary font-bold">Audit Inspect</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">Active Biosynthesis Prompt Template</h3>
+</div>
+<button class="text-outline hover:text-on-surface" id="close-modal-btn">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="bg-surface-container-low p-space-md font-code-sm text-code-sm overflow-y-auto max-h-96">
+<pre class="text-on-surface leading-relaxed whitespace-pre-wrap"><code>{
+  "system_fingerprint": "fp_bio_synth_grch38_v31",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "seed": 83921,
+  "tools_enabled": [
+    "clinvar_query",
+    "pubmed_search",
+    "gnomad_allele_freq",
+    "acmg_evaluator"
+  ],
+  "system_instruction": "You are a laboratory-grade clinical genomic assistant. For all queried genetic variants, identify canonical HGVS notation, aggregate star-rated ClinVar assertions, retrieve relevant cohort penetrance literature, and verify every claim proposition with exact token spans. Never hypothesize without primary literature PMIDs."
+}</code></pre>
+</div>
+<div class="flex justify-end gap-space-sm pt-space-sm">
+<button class="px-space-md py-2 bg-primary text-on-primary font-label-md text-label-md uppercase" id="modal-ok-btn">Close Inspector</button>
+</div>
+</div>
+</div>
+<!-- Interactive Logic for Detail Toggling & Dialog -->
+<script>
+    (function initAuditLedger() {
+      // Toggle modal behavior
+      const promptBtn = document.getElementById('inspect-prompt-btn');
+      const modal = document.getElementById('prompt-modal');
+      const closeBtn = document.getElementById('close-modal-btn');
+      const okBtn = document.getElementById('modal-ok-btn');
+
+      function openModal() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      if (promptBtn) promptBtn.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (okBtn) okBtn.addEventListener('click', closeModal);
+
+      // Deterministic re-run micro-feedback
+      const rerunBtn = document.getElementById('rerun-btn');
+      if (rerunBtn) {
+        rerunBtn.addEventListener('click', () => {
+          const originalText = rerunBtn.innerHTML;
+          rerunBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span> Verifying Seed 83921...';
+          setTimeout(() => {
+            rerunBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] text-primary">check</span> Output Identical (0 Entropy)';
+            setTimeout(() => {
+              rerunBtn.innerHTML = originalText;
+            }, 2500);
+          }, 900);
+        });
+      }
+
+      // Download JSON-LD execution log simulation
+      const downloadBtn = document.getElementById('download-jsonld-btn');
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', () => {
+          const originalText = downloadBtn.innerHTML;
+          downloadBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">file_download_done</span> Exporting JSON-LD...';
+          setTimeout(() => {
+            downloadBtn.innerHTML = originalText;
+          }, 2000);
+        });
+      }
+    })();
+  </script>
+</div></main><footer class="w-full bg-[#F6F7F5] border-t border-[#DCE1DC] py-space-md"><div class="w-full px-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-outline"><div>Genomic Research Copilot • Computational Clinical Evidence Platform • Build 2.8.4 (GRCh38.p14)</div><div class="flex items-center gap-space-md"><a class="hover:text-primary transition-colors" data-path="methods-and-prompt-disclosures" href="#">Methods &amp; Prompt Disclosures</a><span>•</span><span class="font-code-sm text-code-sm">ACMG/AMP Guidelines SF v3.2</span></div></div></footer></body></html>

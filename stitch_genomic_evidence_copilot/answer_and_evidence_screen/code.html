@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#805600", "surface": "#f1fcf7", "tertiary-container": "#a84230", "surface-tint": "#186a57", "on-secondary": "#ffffff", "on-tertiary-container": "#ffd7cf", "primary-fixed-dim": "#8ad5be", "surface-container-highest": "#dae5e0", "on-primary-container": "#a3efd7", "primary": "#005645", "secondary-container": "#ffc160", "surface-container": "#e5f0eb", "surface-container-low": "#ebf6f1", "secondary-fixed-dim": "#f9bc5b", "inverse-primary": "#8ad5be", "surface-container-lowest": "#ffffff", "background": "#f1fcf7", "on-primary": "#ffffff", "on-error": "#ffffff", "error-container": "#ffdad6", "surface-dim": "#d1ddd8", "secondary-fixed": "#ffddb0", "inverse-surface": "#28332f", "on-secondary-container": "#754e00", "on-surface-variant": "#3f4945", "tertiary-fixed": "#ffdad3", "on-background": "#141e1b", "on-secondary-fixed-variant": "#614000", "tertiary": "#882b1b", "on-tertiary-fixed": "#3f0300", "on-error-container": "#93000a", "on-tertiary-fixed-variant": "#822617", "surface-container-high": "#dfebe6", "on-primary-fixed": "#002019", "inverse-on-surface": "#e8f3ee", "outline-variant": "#bec9c4", "tertiary-fixed-dim": "#ffb4a6", "on-primary-fixed-variant": "#005141", "primary-fixed": "#a5f2d9", "surface-variant": "#dae5e0", "outline": "#6f7975", "on-secondary-fixed": "#281800", "primary-container": "#1f6f5c", "surface-bright": "#f1fcf7", "on-tertiary": "#ffffff", "on-surface": "#141e1b", "error": "#ba1a1a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-tablet": "2rem", "gutter-desktop": "2.5rem", "space-lg": "1.5rem", "space-xl": "2.5rem", "space-xs": "0.25rem", "space-md": "1rem", "space-sm": "0.5rem", "margin": "1rem", "gutter": "1.5rem", "margin-desktop": "3rem" }, "fontFamily": { "label-sm": [ "IBM Plex Sans" ], "body-md": [ "\"Source Serif 4\"" ], "headline-lg": [ "\"Source Serif 4\"" ], "headline-xl-mobile": [ "\"Source Serif 4\"" ], "code-sm": [ "JetBrains Mono" ], "headline-md": [ "\"Source Serif 4\"" ], "headline-xl": [ "\"Source Serif 4\"" ], "body-sm": [ "\"Source Serif 4\"" ], "body-lg": [ "\"Source Serif 4\"" ], "code-md": [ "JetBrains Mono" ], "label-lg": [ "IBM Plex Sans" ], "label-md": [ "IBM Plex Sans" ] }, "fontSize": { "label-sm": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "600" } ], "body-md": [ "15px", { "lineHeight": "24px", "fontWeight": "400" } ], "headline-lg": [ "26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "headline-xl-mobile": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "code-sm": [ "11px", { "lineHeight": "16px", "fontWeight": "500" } ], "headline-md": [ "20px", { "lineHeight": "28px", "fontWeight": "600" } ], "headline-xl": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "body-sm": [ "13px", { "lineHeight": "20px", "fontWeight": "400" } ], "body-lg": [ "17px", { "lineHeight": "28px", "fontWeight": "400" } ], "code-md": [ "13px", { "lineHeight": "18px", "fontWeight": "500" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" } ] } } } }</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-[#F6F7F5] border-b border-[#DCE1DC]"><div class="h-14 w-full px-space-md flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VJ9MfFvY8Fdy6ek04Zt1PpDL5AEXcwTW72Z3X6slvnH-NFebCpPX5kOyQVvwcDBH6fV-HYLEYLE-mQyICCBcHG3P0o0dC5bIVgAA6q3GgWZ3JUoE9GDX_9XeEGwdQDsXDpK8IPacaX0EGSk4oZelF7Polq3pLE_jg3NHlQjXmAzXOnsFwi7aWZeOzZqMZ7OPoKfSdbaLyrIfTvsDywf2zX-0yyz-_dd4JHrV0_d8hLFRx7pj7xR3u_jA"/><span class="font-label-lg text-label-lg tracking-tight text-on-surface uppercase">Genomic Research Copilot</span></div><span class="h-4 w-px bg-outline-variant hidden sm:inline-block"></span><div class="hidden sm:flex items-center px-1.5 py-0.5 bg-surface-container-lowest border border-[#DCE1DC] text-outline font-code-sm text-code-sm">Build 2.8.4 • PubMed &amp; ClinVar Connected</div></div><nav class="flex items-center h-full gap-space-lg mx-space-md" data-active-classes="border-b-2 border-primary-container text-primary font-bold"><a aria-current="page" class="h-full flex items-center uppercase tracking-wider transition-colors border-b-2 border-primary-container text-primary font-bold" data-path="research-workspace" href="#">Research Workspace</a><a class="h-full flex items-center text-on-surface-variant hover:text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors" data-path="query-history" href="#">Query History</a><a class="h-full flex items-center text-on-surface-variant hover:text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors" data-path="audit-and-guardrails" href="#">Audit &amp; Guardrails</a></nav><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-1.5 font-code-sm text-code-sm text-on-surface-variant"><span class="inline-block w-2 h-2 bg-primary rounded-full"></span><span>PubMed API Active • ClinVar 2025-02</span></div><span class="hidden lg:inline-block h-4 w-px bg-outline-variant"></span><a class="hidden md:inline-block font-label-sm text-label-sm text-outline hover:text-primary transition-colors underline underline-offset-4" data-path="methods-and-prompt-disclosures" href="#">Methods &amp; Disclosures</a><span class="hidden md:inline-block h-4 w-px bg-outline-variant"></span><div class="flex items-center gap-2"><div class="text-right hidden xl:block"><div class="font-label-sm text-label-sm text-on-surface font-semibold leading-tight">Dr. E. Vance</div><div class="font-code-sm text-[10px] text-outline leading-tight">Clinical Genetics</div></div><span class="material-symbols-outlined text-outline">verified_user</span></div></div></div></header><main class="w-full pt-14 bg-[#F6F7F5]"><div class="flex flex-col w-full">
+<!-- Query Bar / Computational Context Strip -->
+<div class="w-full bg-surface-container-lowest border-b border-outline-variant px-space-md py-space-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="inline-flex items-center px-1.5 py-0.5 bg-surface-container text-primary font-code-sm text-code-sm uppercase tracking-wider">Active Target</span>
+<p class="font-body-md text-body-md text-on-surface truncate">
+        Evaluate pathogenicity and clinical penetrance of 
+        <span class="font-code-md text-code-md text-primary font-semibold">BRCA1 c.68_69delAG (p.Glu23Valfs*17)</span>
+<span class="text-outline font-code-sm text-code-sm">(rs386833395)</span>
+</p>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 font-label-sm text-label-sm">
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border border-outline-variant transition-colors uppercase tracking-wider" type="button">
+<span class="material-symbols-outlined text-[15px] text-outline">file_download</span>
+<span>BibTeX</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border border-outline-variant transition-colors uppercase tracking-wider" type="button">
+<span class="material-symbols-outlined text-[15px] text-outline">content_copy</span>
+<span>Copy Summary</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-container text-on-primary transition-colors uppercase tracking-wider font-semibold" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>New Query</span>
+</button>
+</div>
+</div>
+<!-- Agent Reasoning Trace (Collapsible apparatus) -->
+<aside aria-label="Agent Reasoning Trace" class="w-full bg-surface-container-low border-b border-outline-variant px-space-md py-2">
+<details class="group">
+<summary class="list-none flex items-center justify-between cursor-pointer select-none">
+<div class="flex items-center gap-2 font-code-sm text-code-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary transition-transform group-open:rotate-90">play_arrow</span>
+<span class="font-semibold text-primary">Agent Reasoning Trace</span>
+<span class="text-outline hidden sm:inline">•</span>
+<span class="text-on-surface font-normal hidden sm:inline">4 steps executed in 1.42s</span>
+<span class="text-outline hidden md:inline">•</span>
+<span class="text-on-surface font-normal hidden md:inline">18 PubMed records parsed</span>
+<span class="text-outline hidden lg:inline">•</span>
+<span class="text-primary font-code-sm hidden lg:inline">ClinVar RCV000031024.32 verified</span>
+</div>
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-outline">
+<span class="group-open:hidden uppercase tracking-wider">Inspect Trace</span>
+<span class="hidden group-open:inline uppercase tracking-wider">Collapse Trace</span>
+</div>
+</summary>
+<!-- Expanded trace payload -->
+<div class="mt-2.5 pt-2.5 border-t border-outline-variant grid grid-cols-1 md:grid-cols-4 gap-3 font-code-sm text-code-sm">
+<div class="p-2 bg-surface-container-lowest border border-outline-variant">
+<div class="text-[10px] text-outline uppercase tracking-wider font-label-sm">Step 01 • Target Disambiguation</div>
+<div class="text-on-surface mt-0.5">Matched HGVS to HGNC:1100</div>
+<div class="text-primary text-[10px] mt-1">Confidence 0.998 (GRCh38.p14)</div>
+</div>
+<div class="p-2 bg-surface-container-lowest border border-outline-variant">
+<div class="text-[10px] text-outline uppercase tracking-wider font-label-sm">Step 02 • ClinVar Interrogation</div>
+<div class="text-on-surface mt-0.5">42 submissions aggregated</div>
+<div class="text-primary text-[10px] mt-1">Concordance: 100% (Pathogenic)</div>
+</div>
+<div class="p-2 bg-surface-container-lowest border border-outline-variant">
+<div class="text-[10px] text-outline uppercase tracking-wider font-label-sm">Step 03 • Cohort Penetrance Scan</div>
+<div class="text-on-surface mt-0.5">Filtered n=12 clinical trials</div>
+<div class="text-secondary text-[10px] mt-1">1 flag: Modifier Variance</div>
+</div>
+<div class="p-2 bg-surface-container-lowest border border-outline-variant">
+<div class="text-[10px] text-outline uppercase tracking-wider font-label-sm">Step 04 • Synthesis &amp; ACMG Mapping</div>
+<div class="text-on-surface mt-0.5">PVS1, PS3, PS4 verified</div>
+<div class="text-primary text-[10px] mt-1">Final Class: Pathogenic</div>
+</div>
+</div>
+</details>
+</aside>
+<!-- Split Screen Editorial Layout -->
+<div class="w-full flex-1 flex flex-col xl:flex-row">
+<!-- Left Column: Active Scientific Dossier -->
+<section class="flex-1 w-full xl:w-[62%] bg-surface-container-lowest p-6 md:p-10 lg:p-12 overflow-y-auto">
+<div class="max-w-2xl mx-auto space-y-10">
+<!-- Dossier Academic Heading -->
+<header class="pb-6 border-b border-outline-variant space-y-3">
+<div class="flex flex-wrap items-center gap-2 font-code-sm text-code-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-container text-primary font-semibold border border-primary/20">
+<span class="inline-block w-1.5 h-1.5 bg-primary"></span>
+              ACMG / AMP: PATHOGENIC (PVS1, PS3, PS4)
+            </span>
+<span class="text-outline">|</span>
+<span class="text-on-surface-variant">Transcript: NM_007294.4</span>
+<span class="text-outline">|</span>
+<span class="text-on-surface-variant">Locus: 17q21.31</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface leading-snug">
+            Evidence Synthesis: Constitutional Inactivation of BRCA1 via Dinucleotide Deletion in Exon 2
+          </h1>
+<p class="font-label-sm text-label-sm text-outline uppercase tracking-wider">
+            Automated Clinical Evidence Dossier • Verified against ClinVar 2025-02 &amp; MEDLINE Retrieval
+          </p>
+</header>
+<!-- Section 1 -->
+<article class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-label-lg text-label-lg uppercase tracking-wider text-primary flex items-center gap-2">
+<span class="font-code-sm text-outline text-[11px]">§ 01</span>
+              Clinical Significance &amp; ACMG Classification
+            </h2>
+<span class="font-code-sm text-code-sm text-outline">Consensus: 100%</span>
+</div>
+<p class="font-body-lg text-body-lg text-[#1A2421] leading-relaxed">
+            The variant <span class="font-code-md text-code-md font-semibold text-primary">BRCA1 c.68_69delAG</span> is an established pathogenic frame-shift mutation in exon 2, resulting in a premature termination codon seventeen residues downstream 
+            <button class="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.2 bg-[#EBF5F1] border border-[#1F6F5C] text-[#1F6F5C] font-code-sm text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors align-baseline" title="Inspect Citation [1]" type="button">
+              [1, verified]
+            </button>. 
+            In ClinVar, 42 independent submitting clinical laboratories classify this allele as Pathogenic with zero conflicting interpretations 
+            <button class="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.2 bg-primary text-on-primary border border-primary font-code-sm text-xs font-semibold ring-2 ring-primary/20 shadow-sm align-baseline" title="Active Citation [2]" type="button">
+              [2, verified]
+            </button>.
+            Functional complementation assays reliably establish the total loss of cellular double-strand break repair capacity through homologous recombination.
+          </p>
+</article>
+<!-- Micro Graphic: Exon Architecture Representation -->
+<div class="bg-surface-container-low p-4 border border-outline-variant space-y-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="uppercase tracking-wider text-on-surface-variant font-semibold">Transcript Schematic • NM_007294.4</span>
+<span class="font-code-sm text-[11px] text-outline">Exon 2 of 24 • Premature Termination</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-6 relative border border-outline-variant flex items-center px-1">
+<div class="w-16 h-3 bg-surface-variant border border-outline-variant flex items-center justify-center text-[9px] font-code-sm text-outline">Exon 1</div>
+<div class="w-4 h-0.5 bg-outline-variant"></div>
+<div class="w-24 h-4 bg-tertiary-container/20 border border-tertiary text-tertiary flex items-center justify-center text-[10px] font-code-sm font-bold relative">
+              Exon 2
+              <span class="absolute -top-1.5 left-6 w-1.5 h-1.5 bg-error rounded-full" title="c.68_69delAG point"></span>
+</div>
+<div class="w-6 h-0.5 bg-outline-variant"></div>
+<div class="flex-1 h-3 bg-surface-variant border border-outline-variant flex items-center justify-center text-[9px] font-code-sm text-outline">Remaining Exons (3–24 truncated)</div>
+</div>
+<div class="flex items-center justify-between font-code-sm text-[10px] text-outline pt-1">
+<span>Codon 23: Glu [GAG] → Val [GTG]</span>
+<span class="text-tertiary font-medium">Frameshift Stop Codon at Residue 39 (*17)</span>
+</div>
+</div>
+<!-- Section 2 -->
+<article class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-label-lg text-label-lg uppercase tracking-wider text-primary flex items-center gap-2">
+<span class="font-code-sm text-outline text-[11px]">§ 02</span>
+              Penetrance &amp; Population Frequency
+            </h2>
+<span class="font-code-sm text-code-sm text-secondary font-medium">Cohort Stratification Flag</span>
+</div>
+<p class="font-body-lg text-body-lg text-[#1A2421] leading-relaxed">
+            Cumulative lifetime risk for female breast cancer in heterozygous carriers approaches 65% to 72% by age 80 
+            <button class="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.2 bg-[#EBF5F1] border border-[#1F6F5C] text-[#1F6F5C] font-code-sm text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors align-baseline" title="Inspect Citation [3]" type="button">
+              [3, verified]
+            </button>, 
+            with ovarian cancer risk elevated to approximately 39–44% 
+            <button class="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.2 bg-[#EBF5F1] border border-[#1F6F5C] text-[#1F6F5C] font-code-sm text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors align-baseline" title="Inspect Citation [3]" type="button">
+              [3, verified]
+            </button>. 
+            Notably, while high penetrance is consistently confirmed in Ashkenazi founder populations where allele frequency reaches ~1.0% 
+            <button class="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.2 bg-[#EBF5F1] border border-[#1F6F5C] text-[#1F6F5C] font-code-sm text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors align-baseline" title="Inspect Citation [4]" type="button">
+              [4, verified]
+            </button>, 
+            penetrance estimates in non-Ashkenazi cohorts exhibit slight variance dependent on co-inherited modifier alleles 
+            <button class="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.2 bg-[#FAF4E8] border border-[#C08A2E] text-[#C08A2E] font-code-sm text-xs font-semibold hover:bg-secondary hover:text-on-secondary transition-colors align-baseline" title="Inspect Citation [5]" type="button">
+              [5, attention]
+            </button>, 
+            representing an area of ongoing cohort stratification and prospective biobank validation.
+          </p>
+<!-- Evidence Comparison Micro-Table -->
+<div class="border border-outline-variant mt-3">
+<table class="w-full text-left font-code-sm text-code-sm">
+<thead class="bg-surface-container text-on-surface-variant uppercase text-[10px] tracking-wider border-b border-outline-variant font-label-sm">
+<tr>
+<th class="p-2 font-semibold">Population / Cohort</th>
+<th class="p-2 font-semibold">Carrier Freq.</th>
+<th class="p-2 font-semibold">Breast Penetrance (80y)</th>
+<th class="p-2 font-semibold">Source Confidence</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant bg-surface-container-lowest">
+<tr>
+<td class="p-2 font-medium text-on-surface">Ashkenazi Jewish (Founder)</td>
+<td class="p-2 text-primary">~1.03% (1 in 97)</td>
+<td class="p-2">68.2% (95% CI 62–74)</td>
+<td class="p-2"><span class="text-primary font-bold">PS4_VeryStrong [4]</span></td>
+</tr>
+<tr>
+<td class="p-2 font-medium text-on-surface">General European (gnomAD)</td>
+<td class="p-2">0.021% (1 in 4,760)</td>
+<td class="p-2">65.0% (95% CI 58–71)</td>
+<td class="p-2"><span class="text-primary font-bold">PS4_Strong [3]</span></td>
+</tr>
+<tr class="bg-surface-container-low">
+<td class="p-2 font-medium text-on-surface">Latin American &amp; Admixed</td>
+<td class="p-2 text-outline">Sparse data</td>
+<td class="p-2 text-secondary font-medium">Variance Observed [5]</td>
+<td class="p-2"><span class="text-secondary font-bold">Conflicting / Limited</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</article>
+<!-- Section 3 -->
+<article class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-label-lg text-label-lg uppercase tracking-wider text-primary flex items-center gap-2">
+<span class="font-code-sm text-outline text-[11px]">§ 03</span>
+              Therapeutic Implications &amp; PARPi Sensitivity
+            </h2>
+<span class="font-code-sm text-code-sm text-primary font-medium">FDA Approved Indication</span>
+</div>
+<p class="font-body-lg text-body-lg text-[#1A2421] leading-relaxed">
+            Tumors harboring biallelic inactivation demonstrate homologous recombination deficiency (HRD), conferring marked hypersensitivity to PARP inhibition (olaparib, talazoparib) in the adjuvant and metastatic settings 
+            <button class="inline-flex items-center gap-0.5 mx-1 px-1.5 py-0.2 bg-[#EBF5F1] border border-[#1F6F5C] text-[#1F6F5C] font-code-sm text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors align-baseline" title="Inspect Citation [6]" type="button">
+              [6, verified]
+            </button>.
+            Platinum chemotherapeutic agents (carboplatin, cisplatin) similarly show substantially improved response rates relative to non-HRD breast and ovarian malignancies.
+          </p>
+</article>
+<!-- ACMG Rules Diagnostic Breakdown Footer of Dossier -->
+<footer class="pt-6 border-t border-outline-variant space-y-2">
+<div class="font-label-sm text-label-sm uppercase tracking-wider text-outline">
+            ACMG / AMP Rule Validation Matrix
+          </div>
+<div class="flex flex-wrap gap-2 font-code-sm text-code-sm">
+<span class="px-2 py-1 bg-surface-container border border-outline-variant text-on-surface">
+<strong class="text-primary">PVS1:</strong> Null variant in gene where LOF is disease mechanism
+            </span>
+<span class="px-2 py-1 bg-surface-container border border-outline-variant text-on-surface">
+<strong class="text-primary">PS3:</strong> Well-established functional assays show deleterious effect
+            </span>
+<span class="px-2 py-1 bg-surface-container border border-outline-variant text-on-surface">
+<strong class="text-primary">PS4:</strong> Prevalence in affected subjects significantly increased
+            </span>
+</div>
+</footer>
+</div>
+</section>
+<!-- Right Column: Evidence Margin Panel -->
+<section class="w-full xl:w-[38%] border-t xl:border-t-0 xl:border-l border-outline-variant bg-[#F6F7F5] flex flex-col">
+<!-- Panel Header -->
+<div class="px-5 py-3.5 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<span class="font-label-lg text-label-lg uppercase tracking-wider text-on-surface">
+            Primary Literature &amp; Registry Passage
+          </span>
+</div>
+<div class="font-code-sm text-code-sm text-outline">
+          Citation Focus: <span class="font-bold text-primary">[2]</span>
+</div>
+</div>
+<!-- Evidence Stack (Scrollable) -->
+<div class="p-5 space-y-4 overflow-y-auto flex-1">
+<!-- ACTIVE CITATION CARD: Citation [2] -->
+<div class="bg-surface-container-lowest border-2 border-primary p-4 shadow-sm relative">
+<div class="absolute -top-3 left-3 bg-primary text-on-primary font-code-sm text-[10px] uppercase font-bold px-2 py-0.5 tracking-wider">
+            Active Focus • Citation [2]
+          </div>
+<div class="flex items-start justify-between gap-2 mt-1 mb-2">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline block">Source Registry</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold">ClinVar Record RCV000031024.32</span>
+</div>
+<span class="inline-flex items-center text-[#805600] font-code-sm text-xs font-semibold px-2 py-0.5 bg-[#FAF4E8] border border-[#ffddb0]">
+              ★★★★ Expert panel
+            </span>
+</div>
+<!-- Structured Metadata Grid -->
+<div class="grid grid-cols-2 gap-2 p-2.5 bg-surface-container-low border border-outline-variant font-code-sm text-[11px] mb-3">
+<div>
+<span class="text-outline block text-[10px]">GENE SYMBOL</span>
+<span class="font-bold text-primary">BRCA1</span>
+</div>
+<div>
+<span class="text-outline block text-[10px]">COORDINATE (GRCh38)</span>
+<span class="text-on-surface">chr17:43124030-43124031del</span>
+</div>
+<div class="col-span-2 pt-1 border-t border-outline-variant">
+<span class="text-outline block text-[10px]">SUBMISSION CONSENSUS</span>
+<span class="text-on-surface font-medium">42 submissions (Invitae, Ambry, GeneDx, Quest, ClinGen BRCA Expert Panel)</span>
+</div>
+</div>
+<!-- Quoted Primary Excerpt -->
+<div class="border-l-2 border-primary pl-3 py-1 my-3 bg-[#F1FCF7]/60">
+<span class="font-label-sm text-[10px] uppercase tracking-wider text-primary font-bold block mb-1">
+              Curated Assertion Excerpt
+            </span>
+<p class="font-body-md text-body-md text-on-surface italic leading-relaxed">
+              “The c.68_69delAG mutation leads to a premature termination codon at position 39. Multiple clinical segregation studies and functional complementation assays confirm complete loss of homologous recombination repair.”
+            </p>
+</div>
+<div class="pt-2 flex items-center justify-between border-t border-outline-variant font-label-sm text-label-sm">
+<span class="text-outline font-code-sm text-code-sm">Review Status: Criteria Provided, Single Submitter Conc.</span>
+<a class="inline-flex items-center gap-1 text-primary hover:underline font-semibold" href="https://www.ncbi.nlm.nih.gov/clinvar/" rel="noopener noreferrer" target="_blank">
+<span>View in NCBI ClinVar (RCV000031024)</span>
+<span class="material-symbols-outlined text-[14px]">north_east</span>
+</a>
+</div>
+</div>
+<!-- SECONDARY CITATION CARD: Citation [5] (Attention / Variance) -->
+<div class="bg-surface-container-lowest border border-outline-variant p-4">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 bg-[#FAF4E8] border border-[#C08A2E] text-[#C08A2E] font-code-sm text-xs font-semibold">
+                [5]
+              </span>
+<span class="font-code-md text-code-md text-on-surface font-medium">Am J Hum Genet • PMID 32187524</span>
+</div>
+<span class="font-code-sm text-[10px] text-outline">Published 2020</span>
+</div>
+<div class="mb-2">
+<span class="inline-block px-1.5 py-0.5 bg-[#FAF4E8] text-[#805600] font-label-sm text-[10px] uppercase tracking-wider font-semibold border border-[#ffddb0]">
+              Attention: Modifier Variance / Limited Cohort Size
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic pl-2 border-l border-[#C08A2E] py-0.5 mb-2">
+            “Hazard ratios in Latin American cohorts showed wide confidence intervals (HR 4.1, 95% CI 1.8–9.4) due to sample size constraints and co-inherited modifier alleles.”
+          </p>
+<div class="flex items-center justify-between font-label-sm text-[11px] text-outline pt-1">
+<span>Cohort: n=312 probands</span>
+<a class="text-primary hover:underline inline-flex items-center gap-0.5" href="https://pubmed.ncbi.nlm.nih.gov/32187524/" rel="noopener noreferrer" target="_blank">
+<span>PubMed ↗</span>
+</a>
+</div>
+</div>
+<!-- SECONDARY CITATION CARD: Citation [3] (Prospective Cohort) -->
+<div class="bg-surface-container-lowest border border-outline-variant p-4">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 bg-[#EBF5F1] border border-[#1F6F5C] text-[#1F6F5C] font-code-sm text-xs font-semibold">
+                [3]
+              </span>
+<span class="font-code-md text-code-md text-on-surface font-medium">JAMA • PMID 28632866</span>
+</div>
+<span class="font-code-sm text-[10px] text-outline">Published 2017</span>
+</div>
+<div class="mb-2">
+<span class="inline-block px-1.5 py-0.5 bg-[#EBF5F1] text-primary font-label-sm text-[10px] uppercase tracking-wider font-semibold border border-primary/20">
+              Verified Literature • Prospective Cohort (n=9,856)
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic pl-2 border-l border-primary py-0.5 mb-2">
+            “Cumulative breast cancer risk to age 80 years was 72% for BRCA1 carriers. Annual breast cancer incidence peaked between 41 and 50 years.”
+          </p>
+<div class="flex items-center justify-between font-label-sm text-[11px] text-outline pt-1">
+<span>Kuchenbaecker et al. • Prospective</span>
+<a class="text-primary hover:underline inline-flex items-center gap-0.5" href="https://pubmed.ncbi.nlm.nih.gov/28632866/" rel="noopener noreferrer" target="_blank">
+<span>PubMed ↗</span>
+</a>
+</div>
+</div>
+<!-- Collapsed Index of remaining literature [1], [4], [6] -->
+<div class="border border-outline-variant bg-surface-container-low p-3 font-code-sm text-code-sm space-y-1.5">
+<div class="font-label-sm text-[10px] uppercase tracking-wider text-outline font-semibold">
+            Additional Corroborating Records in Scope
+          </div>
+<div class="flex items-center justify-between text-on-surface hover:text-primary cursor-pointer py-1 border-b border-outline-variant">
+<span class="truncate"><strong class="text-primary">[1]</strong> Nature Genet • Miki et al. (Discovery Exon 2 frame-shift)</span>
+<span class="material-symbols-outlined text-[14px] text-outline shrink-0 ml-1">unfold_more</span>
+</div>
+<div class="flex items-center justify-between text-on-surface hover:text-primary cursor-pointer py-1 border-b border-outline-variant">
+<span class="truncate"><strong class="text-primary">[4]</strong> NEJM • Struewing et al. (Ashkenazi Population Allele Freq)</span>
+<span class="material-symbols-outlined text-[14px] text-outline shrink-0 ml-1">unfold_more</span>
+</div>
+<div class="flex items-center justify-between text-on-surface hover:text-primary cursor-pointer py-1">
+<span class="truncate"><strong class="text-primary">[6]</strong> Lancet Oncol • Robson et al. (OlympiAD Trial HRD Sensitivity)</span>
+<span class="material-symbols-outlined text-[14px] text-outline shrink-0 ml-1">unfold_more</span>
+</div>
+</div>
+</div>
+<!-- Live Inspection Status Bar at Bottom of Evidence Margin -->
+<div class="px-5 py-2.5 bg-surface-container border-t border-outline-variant flex items-center justify-between font-code-sm text-[11px] text-outline">
+<span class="flex items-center gap-1.5">
+<span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+          ClinVar API RCV Synced
+        </span>
+<span>ACMG Evidence Grade: Tier 1</span>
+</div>
+</section>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for toggling citation focus markers
+  document.querySelectorAll('button[title^="Inspect Citation"], button[title^="Active Citation"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const citNum = btn.innerText.trim();
+      const marginFocusText = document.querySelector('span.font-bold.text-primary');
+      if (marginFocusText && citNum) {
+        marginFocusText.textContent = citNum.split(',')[0] + ']';
+      }
+    });
+  });
+</script></main><footer class="w-full bg-[#F6F7F5] border-t border-[#DCE1DC] py-space-md"><div class="w-full px-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-outline"><div>Genomic Research Copilot • Computational Clinical Evidence Platform • Build 2.8.4 (GRCh38.p14)</div><div class="flex items-center gap-space-md"><a class="hover:text-primary transition-colors" data-path="methods-and-prompt-disclosures" href="#">Methods &amp; Prompt Disclosures</a><span>•</span><span class="font-code-sm text-code-sm">ACMG/AMP Guidelines SF v3.2</span></div></div></footer></body></html>

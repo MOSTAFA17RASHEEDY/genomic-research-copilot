@@ -1,0 +1,6 @@
+{
+  "name": "genomic-research-copilot",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Evidence-grounded genomics research agent (PubMed + ClinVar), also runnable as an MCP server. See README.md for how to run each part (server/, web/)."
+}

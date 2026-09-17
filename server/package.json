@@ -1,0 +1,29 @@
+{
+  "name": "@genomic-research-copilot/server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Agent + MCP server: PubMed/ClinVar evidence retrieval with a LangGraph agent.",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.json",
+    "mcp": "tsx src/mcp-server.ts",
+    "test:tool": "tsx src/dev-test-client.ts"
+  },
+  "dependencies": {
+    "@langchain/core": "^0.3.0",
+    "@langchain/google-genai": "^0.2.0",
+    "@langchain/langgraph": "^0.2.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "dotenv": "^16.4.0",
+    "langchain": "^0.3.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
