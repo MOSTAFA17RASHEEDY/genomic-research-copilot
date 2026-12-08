@@ -8,7 +8,8 @@
     "api": {
       "root": "server",
       "entrypoint": "src/app.ts",
-      "installCommand": "npm ci --omit=optional"
+      "installCommand": "npm ci --omit=optional",
+      "buildCommand": "echo Vercel compiles src/app.ts itself"
     }
   },
   "rewrites": [
