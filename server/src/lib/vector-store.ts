@@ -1,4 +1,3 @@
-import * as lancedb from "@lancedb/lancedb";
 import { GeminiEmbeddings } from "./gemini-embeddings.js";
 import { config } from "./config.js";
 import type { PubmedArticleResult } from "../tools/pubmed-search.js";
@@ -37,9 +36,25 @@ export interface RetrievedPassage {
   distance: number;
 }
 
-let dbPromise: ReturnType<typeof lancedb.connect> | undefined;
-function getDb() {
-  if (!dbPromise) dbPromise = lancedb.connect(DB_PATH);
+// Loaded on first use, not at import time: in stateless mode (Vercel)
+// LanceDB is never used, so its native binary is never even loaded there.
+type LanceConnection = Awaited<ReturnType<typeof import("@lancedb/lancedb").connect>>;
+let dbPromise: Promise<LanceConnection> | undefined;
+function getDb(): Promise<LanceConnection> {
+  // An optional dependency (its native binary is ~300 MB, too big for a
+  // serverless function), so it may be absent where stateless mode is used.
+  if (!dbPromise) {
+    dbPromise = import("@lancedb/lancedb").then(
+      (lancedb) => lancedb.connect(DB_PATH),
+      (err) => {
+        dbPromise = undefined;
+        throw new Error(
+          `LanceDB isn't installed (${err instanceof Error ? err.message : String(err)}). ` +
+            "Run `npm install` in server/ to get it, or set STATELESS=1 to rank abstracts in memory instead.",
+        );
+      },
+    );
+  }
   return dbPromise;
 }
 
@@ -114,4 +129,52 @@ export async function searchRelevantPassages(question: string, k: number, apiKey
     text: String(row.text),
     distance: Number(row._distance),
   }));
+}
+
+function cosineDistance(a: number[], b: number[]): number {
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  const denominator = Math.sqrt(normA) * Math.sqrt(normB);
+  return denominator === 0 ? 1 : 1 - dot / denominator;
+}
+
+/**
+ * Stateless alternative to upsertArticles + searchRelevantPassages, for
+ * hosts with no persistent disk (see config.stateless): embeds just this
+ * question's articles and ranks them by cosine distance in memory. Same
+ * ranking and result shape; the only loss is the shared index that grows
+ * across questions, so each question embeds its own handful of abstracts.
+ */
+export async function rankPassagesInMemory(
+  articles: PubmedArticleResult[],
+  question: string,
+  k: number,
+  apiKey?: string,
+): Promise<RetrievedPassage[]> {
+  if (articles.length === 0) return [];
+  const embeddings = new GeminiEmbeddings(apiKey);
+  const [vectors, queryVector] = await Promise.all([
+    embeddings.embedDocuments(articles.map(toPassageText)),
+    embeddings.embedQuery(question),
+  ]);
+  return articles
+    .map((article, i) => ({
+      pmid: article.pmid,
+      title: article.title,
+      journal: article.journal,
+      year: String(article.year),
+      authors: article.authors,
+      doi: article.doi,
+      url: article.url,
+      text: toPassageText(article),
+      distance: cosineDistance(queryVector, vectors[i]),
+    }))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, k);
 }

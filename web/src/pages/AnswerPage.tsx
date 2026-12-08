@@ -243,7 +243,7 @@ export function AnswerPage() {
       )}
 
       {/* Follow-up chat: keeps the conversation going, resolving "it"/"that variant"
-          references against this thread's prior turns server-side. */}
+          references against this thread's prior turns, which are sent along from this browser. */}
       <form onSubmit={handleFollowUp} className="mt-10 max-w-3xl border border-hairline bg-surface">
         <div className="border-b border-hairline bg-canvas px-4 py-2">
           <span className="font-sans text-label-sm font-semibold uppercase tracking-wider text-ink-muted">

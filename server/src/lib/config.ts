@@ -84,4 +84,12 @@ export const config = {
   auditLogPath: process.env.AUDIT_LOG_PATH || defaultAuditLogPath(),
   queryHistoryPath: process.env.QUERY_HISTORY_PATH || defaultQueryHistoryPath(),
   httpPort: Number(process.env.HTTP_PORT || 4300),
+  // Stateless mode, for serverless hosting (Vercel sets VERCEL=1 on its
+  // own; STATELESS=1 forces it locally for testing). A serverless
+  // function has no writable, persistent disk, so in this mode nothing is
+  // ever written to disk: no LanceDB index (abstracts are ranked in
+  // memory per question instead, see vector-store.ts) and no audit-log
+  // file (events go to stderr, which the host keeps as its runtime logs,
+  // and back to the visitor's browser with each response).
+  stateless: process.env.VERCEL === "1" || process.env.STATELESS === "1",
 };

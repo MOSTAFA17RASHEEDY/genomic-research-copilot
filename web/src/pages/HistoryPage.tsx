@@ -18,7 +18,7 @@ export function HistoryPage() {
       <header className="mb-8 border-b border-hairline pb-6">
         <h1 className="mb-2 font-serif text-headline-lg font-semibold text-ink">Query History</h1>
         <p className="font-sans text-body-sm text-ink-muted">
-          Every question asked of this installation, with its answer and citation count. Stored locally.
+          Every question you've asked, with its answer and citation count. Saved only in this browser: clearing site data erases it.
         </p>
       </header>
 

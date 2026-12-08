@@ -102,8 +102,8 @@ export function SettingsPage() {
         </p>
         <p className="mb-2 font-mono text-code-sm text-ink-muted">{clientId}</p>
         <p className="font-sans text-body-sm leading-relaxed text-ink-muted">
-          Not an account — just a random id this browser generated so your own Query History and Audit Log
-          stay private to you and aren't mixed up with anyone else using this same app.
+          Not an account — just a random id this browser generated, used for your own rate limit. Your Query
+          History and Audit Log never leave this browser: the server keeps no copy of them.
         </p>
       </div>
     </div>
