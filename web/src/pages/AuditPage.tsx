@@ -36,7 +36,7 @@ export function AuditPage() {
         <h1 className="mb-2 font-serif text-headline-lg font-semibold text-ink">Security &amp; Audit Log</h1>
         <p className="font-sans text-body-sm text-ink-muted">
           Every tool call (with timing) and every security event — blocked prompt-injection attempts,
-          redacted retrieved content, and rate-limit blocks. Persisted locally, survives a restart.
+          redacted retrieved content, and rate-limit blocks. Saved only in this browser, for your own requests.
         </p>
       </header>
 

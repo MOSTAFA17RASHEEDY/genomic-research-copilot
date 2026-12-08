@@ -120,7 +120,7 @@ This exposes `research_query` (the main tool), plus `pubmed_search`,
 
 ## Publishing it for others to use
 
-The web app (`server/http-server.ts` + `web/`) is designed to be deployed
+The web app (`server/src/app.ts` + `web/`) is designed to be deployed
 somewhere and shared — there's no server-side API key anyone but you would
 have to pay for, and no accounts:
 
@@ -131,20 +131,42 @@ have to pay for, and no accounts:
   server-side). If the server *does* have `GEMINI_API_KEY` set in `.env`,
   that's used as a fallback for anyone who hasn't set their own — handy
   for running it just for yourself, but not required.
-- **Private by default, no login**: each browser generates a random
-  `X-Client-Id` on first visit (not a real account, just "this browser").
-  Query History and the Audit/Security Log are scoped to that id server-
-  side, so one visitor can never see another visitor's questions or
-  activity — verified by requesting both endpoints with two different
-  client ids and confirming each only sees their own data.
-- **Shared, not private: the literature index.** PubMed/ClinVar data
-  embedded into LanceDB is public scientific literature, so it's shared
-  across all visitors on purpose — this means the more people use a
-  deployment, the more questions get answered from an already-indexed,
-  instant local cache instead of a fresh embedding call.
-- If you deploy this, put it behind HTTPS (any standard static-site +
-  Node host works) — the API key header should never travel over plain
-  HTTP.
+- **Private by default, no login, no database**: each visitor's Query
+  History and Audit/Security Log are kept in their own browser
+  (`localStorage`), never on the server. Each research request carries
+  the earlier turns of its conversation, and each response carries the
+  audit events that request produced, for the browser to save. The server
+  has nothing to leak between visitors, and nothing to store.
+- **Stateless mode for serverless hosting.** On Vercel (or with
+  `STATELESS=1`) the server writes nothing to disk: instead of the LanceDB
+  index, each question's abstracts are embedded and ranked in memory, and
+  audit events also go to the host's runtime logs (stderr) so the deployer
+  still sees security events. Run locally without it and you keep the
+  LanceDB index, which grows across questions and is reused.
+
+### Deploying to Vercel (free, Hobby plan)
+
+`vercel.json` deploys both halves as one project using Vercel Services
+(in Beta on all plans): `web/` as the static site, `server/` as an Express
+function under `/api`.
+
+1. Push this repo to GitHub, then on vercel.com choose **Add New →
+   Project** and import it. Leave the root directory as the repo root.
+2. Optionally add environment variables: `NCBI_API_KEY` (raises NCBI's
+   limit from 3 to 10 requests/second, shared by all visitors) and
+   `NCBI_CONTACT_EMAIL`. Don't set `GEMINI_API_KEY` for a public
+   deployment, or everyone would spend your quota: visitors add their own
+   in Settings.
+3. Deploy. No database, no credit card.
+
+Notes:
+- LanceDB is an optional dependency (its native binary is ~300 MB, over
+  Vercel's 250 MB function limit). The Vercel install skips it with
+  `npm ci --omit=optional`; it isn't used in stateless mode.
+- Rate limits are kept in memory per instance, so on serverless they cap
+  a runaway loop rather than enforce an exact global quota.
+- The MCP server isn't deployed: it runs over stdio on each user's own
+  machine, from their own copy of the repo.
 
 ## What it actually does
 

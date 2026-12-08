@@ -2,7 +2,8 @@ import { END, getWriter, type LangGraphRunnableConfig } from "@langchain/langgra
 import { generateStructured } from "../lib/gemini-json.js";
 import { searchPubmed } from "../tools/pubmed-search.js";
 import { lookupClinVar, type ClinVarResult } from "../tools/clinvar-lookup.js";
-import { upsertArticles, searchRelevantPassages } from "../lib/vector-store.js";
+import { upsertArticles, searchRelevantPassages, rankPassagesInMemory } from "../lib/vector-store.js";
+import { config as appConfig } from "../lib/config.js";
 import { sanitizeUserText, scanForInjection, redactInjectionAttempts } from "../lib/prompt-injection.js";
 import { logEvent } from "../lib/audit-log.js";
 import type { AgentStateType } from "./state.js";
@@ -207,17 +208,23 @@ async function retrieveLiteratureAndIndex(
 ): Promise<{ articles: Awaited<ReturnType<typeof searchPubmed>>; passages: Awaited<ReturnType<typeof searchRelevantPassages>>; trace: TraceStep[] }> {
   const literatureStart = Date.now();
   const articles = await searchPubmed(pubmedQuery, MAX_PUBMED_RESULTS);
-  await upsertArticles(articles, geminiApiKey);
+  // Stateless hosts (Vercel) have no disk to keep a LanceDB index on, so
+  // there the articles are embedded and ranked in memory instead (see
+  // config.stateless). Same ranking, minus the index shared across questions.
+  if (!appConfig.stateless) await upsertArticles(articles, geminiApiKey);
+  const found = `Found ${articles.length} article${articles.length === 1 ? "" : "s"} for "${pubmedQuery}"`;
   const literatureStep = traceStep(
     "retrieveLiterature",
     "PubMed Search & Index",
     literatureStart,
-    `Found ${articles.length} article${articles.length === 1 ? "" : "s"} for "${pubmedQuery}"; embedded into local vector store.`,
+    appConfig.stateless ? `${found}.` : `${found}; embedded into local vector store.`,
     config,
   );
 
   const passagesStart = Date.now();
-  const passages = await searchRelevantPassages(sanitizeUserText(question), MAX_PASSAGES, geminiApiKey);
+  const passages = appConfig.stateless
+    ? await rankPassagesInMemory(articles, sanitizeUserText(question), MAX_PASSAGES, geminiApiKey)
+    : await searchRelevantPassages(sanitizeUserText(question), MAX_PASSAGES, geminiApiKey);
   const passagesStep = traceStep(
     "retrieveRelevantPassages",
     "Semantic Relevance Ranking",
