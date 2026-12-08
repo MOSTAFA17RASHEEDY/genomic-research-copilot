@@ -36,15 +36,40 @@ export interface RetrievedPassage {
   distance: number;
 }
 
-// Loaded on first use, not at import time: in stateless mode (Vercel)
-// LanceDB is never used, so its native binary is never even loaded there.
-type LanceConnection = Awaited<ReturnType<typeof import("@lancedb/lancedb").connect>>;
+// LanceDB is an optional dependency: its native binary is ~300 MB, too big
+// for a serverless function, so it is absent on Vercel, where stateless
+// mode never uses it. So it's loaded on first use, by a module name held
+// in a variable: neither TypeScript nor Vercel's bundler follows that,
+// which lets this file compile without LanceDB installed and keeps the
+// binary out of the serverless bundle. The small types below cover just
+// the calls this file makes.
+type Row = Record<string, unknown>;
+interface LanceQuery {
+  where(filter: string): LanceQuery;
+  select(columns: string[]): LanceQuery;
+  toArray(): Promise<Row[]>;
+}
+interface LanceVectorQuery {
+  distanceType(type: "cosine"): LanceVectorQuery;
+  limit(k: number): LanceVectorQuery;
+  toArray(): Promise<Row[]>;
+}
+interface LanceTable {
+  query(): LanceQuery;
+  vectorSearch(vector: number[]): LanceVectorQuery;
+  add(rows: Row[]): Promise<unknown>;
+}
+interface LanceConnection {
+  tableNames(): Promise<string[]>;
+  openTable(name: string): Promise<LanceTable>;
+  createTable(name: string, rows: Row[]): Promise<LanceTable>;
+}
+const LANCEDB_MODULE = "@lancedb/lancedb";
+
 let dbPromise: Promise<LanceConnection> | undefined;
 function getDb(): Promise<LanceConnection> {
-  // An optional dependency (its native binary is ~300 MB, too big for a
-  // serverless function), so it may be absent where stateless mode is used.
   if (!dbPromise) {
-    dbPromise = import("@lancedb/lancedb").then(
+    dbPromise = (import(LANCEDB_MODULE) as Promise<{ connect(uri: string): Promise<LanceConnection> }>).then(
       (lancedb) => lancedb.connect(DB_PATH),
       (err) => {
         dbPromise = undefined;

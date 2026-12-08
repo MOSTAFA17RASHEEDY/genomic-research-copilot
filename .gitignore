@@ -12,3 +12,6 @@ Thumbs.db
 
 # Design source zip (extracted folder is kept, this duplicate is not needed in git)
 stitch_genomic_evidence_copilot.zip
+
+.vercel
+.env*.local
